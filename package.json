@@ -1,0 +1,13 @@
+{
+  "name": "qr-adventure",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @qr-adventure/web",
+    "build": "npm run build -w @qr-adventure/engine && npm run build -w @qr-adventure/web",
+    "test": "npm run test -w @qr-adventure/engine"
+  }
+}

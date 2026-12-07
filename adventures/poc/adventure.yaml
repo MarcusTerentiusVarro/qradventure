@@ -1,0 +1,97 @@
+adventure:
+  id: poc_gate
+  title: The Locked Gate
+  version: "1.0"
+  description: >
+    A minimal proof-of-concept adventure. Find the key in the courtyard,
+    then reach the inner vault.
+
+rooms:
+  - id: entrance
+    title: Courtyard
+    description: >
+      Moss covers the stones. A barred gate leads to the inner vault.
+      A weathered chest sits near the wall.
+    objects:
+      - treasure_chest
+    entry_events:
+      - arrived_courtyard
+
+  - id: inner_vault
+    title: Inner Vault
+    description: >
+      Dim light glints on old treasure. You solved the gate puzzle.
+    required_condition: has_bronze_key
+    entry_events:
+      - arrived_vault
+
+objects:
+  - id: treasure_chest
+    title: Weathered Chest
+    description: A small chest with a simple latch. Something metallic glints inside.
+    description_variants:
+      - required_condition: has_bronze_key
+        description: >
+          The chest stands open. You already took the bronze key;
+          only straw padding remains.
+    interaction_events:
+      - open_chest
+
+items:
+  - id: bronze_key
+    title: Bronze Key
+    description: A short bronze key that fits the inner gate.
+
+events:
+  - id: arrived_courtyard
+    actions:
+      - type: set_flag
+        parameters:
+          flag: visited_courtyard
+
+  - id: open_chest
+    actions:
+      - type: add_item
+        parameters:
+          item: bronze_key
+      - type: set_flag
+        parameters:
+          flag: chest_opened
+
+  - id: arrived_vault
+    actions:
+      - type: modify_score
+        parameters:
+          amount: 10
+      - type: set_flag
+        parameters:
+          flag: adventure_complete
+
+conditions:
+  - id: has_bronze_key
+    type: inventory_contains
+    parameters:
+      item: bronze_key
+
+qr_mappings:
+  - id: entrance_qr
+    code: POC-ENTRANCE
+    target:
+      type: room
+      id: entrance
+
+  - id: vault_qr
+    code: POC-VAULT
+    target:
+      type: room
+      id: inner_vault
+
+  - id: chest_qr
+    code: POC-CHEST
+    target:
+      type: object
+      id: treasure_chest
+
+monsters: []
+
+timers: []
