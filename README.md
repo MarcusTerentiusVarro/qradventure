@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # QR Adventure — POC
 
 Playable proof-of-concept for the QR Adventure Engine: hand-authored YAML, TypeScript runtime, simple PWA UI.
@@ -92,3 +93,7 @@ npm run preview -w @qr-adventure/web
 ```
 
 Open the URL shown (usually **http://localhost:4173**), **install** the adventure once while online, then play. After that, the app shell and package YAML are cached; gameplay and resume work offline (save + IndexedDB package). DevTools → Application → check IndexedDB `qr-adventure-packages` after install.
+=======
+# qradventure
+qr based ar adventure game
+>>>>>>> 08b6da17b0fb503b7e73f40a4a471f8c7e35f8a8
