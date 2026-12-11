@@ -24,7 +24,7 @@ rooms:
     image: aula.svg
     description: |-
       Ez az aula. Itt pihenhetsz: ha gyengének érzed magad, életerő pontjaid itt feltöltődnek.
-      Jobbra sötét folyosó vezet a Tornaterem felé. Jobbra sokkal világosabb a helyzet: erről a folyosóról nyílik a Raktár és a terem, ahol a Műhelyed lesz. A folyosó vége a Büfébe vezet. Mögötted a kijárat, amin keresztül a Dohányzóhoz juthatsz.
+      Jobbra sötét folyosó vezet a Tornaterem felé. Balra sokkal világosabb a helyzet: erről a folyosóról nyílik a Raktár és a terem, ahol a Műhelyed lesz. A folyosó vége a Büfébe vezet. Mögötted a kijárat, amin keresztül a Dohányzóhoz juthatsz.
     entry_events:
       - infirmary_rest
     objects: []
