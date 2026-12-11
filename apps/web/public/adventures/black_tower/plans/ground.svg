@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#e8dcc0"/>
+  <rect x="40" y="40" width="1120" height="720" fill="none" stroke="#8b6914" stroke-width="4"/>
+  <text x="600" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#5a3c1e">Black Tower — ground plan (authoring)</text>
+</svg>

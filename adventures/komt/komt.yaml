@@ -1,0 +1,451 @@
+adventure:
+  id: komt
+  title: KÖMT
+  version: 0.1.6
+  author: ""
+  description: Hamarosan kezdődik a műhelysáv. A tegnapi karaoke után nagyon lestrapáltnak érzed magad, esélyed sincs, hogy kávé nélkül képes leszel végigülni két és fél óra szaru faragást.
+  entry_room: aula
+  completion_flag: adventure_complete
+  end_message: Megérkeztél a műhelybe. Csak tíz percet késtél, nem maradtál még le semmiről. A kávét kortyolgatva felveszel egy kést, és végre elkezded a faragást.
+  welcome_message: |-
+    Üdvözlünk! A játékhoz scannelj QR kódokat.
+    A játékban részt vevő helyszíneken jól látható helyen keresd a kódokat. Egyes helyszíneken lehetnek tárgyak újabb QR kódokkal (láthatóan vagy elrejtve), ha használni akarod őket, scanneld be azokat is. Ebben a rövid kalandban egy kávét kell szerezned a műhelyre érkezés előtt. Vannak további helyszínek is, amiket érdemes lehet meglátogatnod.
+  install_notice: A kaland letölthető a telefonodra offline játékhoz.
+  hospital_room: aula
+  death_recovery_event: player_death
+  hospital_recovery_event: hospital_recovery
+  death_recovery_message: Alul mardtál a harcban. Az ellátáshoz menj az aulába, és olvasd be újra az ottani QR-kódot.
+  needs_hospital_message: Elfáradtál. Igyál egy pohár vizet, ülj le egy kicsit, beszélgess a többiekkel - vagy menj vossza az aulába, hogy feltöltsd az életerőd.
+  encounter_hint: Ha nem akarsz megküzdeni vele, átmehetsz egy másik helyszínre, hogy beolvasd a QR kódját. Később visszatérhetsz ide, hátha addigra odébbáll az ellenfél.
+  language: hu
+rooms:
+  - id: aula
+    title: Aula
+    image: aula.svg
+    description: |-
+      Ez az aula. Itt pihenhetsz: ha gyengének érzed magad, életerő pontjaid itt feltöltődnek.
+      Jobbra sötét folyosó vezet a Tornaterem felé. Jobbra sokkal világosabb a helyzet: erről a folyosóról nyílik a Raktár és a terem, ahol a Műhelyed lesz. A folyosó vége a Büfébe vezet. Mögötted a kijárat, amin keresztül a Dohányzóhoz juthatsz.
+    entry_events:
+      - infirmary_rest
+    objects: []
+  - id: raktar
+    title: Raktár
+    image: raktar.svg
+    description: |-
+      ez a raktár. Kaotikus halmokban áll mindenféle holmi. Fáradt szervezők üldögélnek és beszélgetnek. 
+      Jó hír, hogy van szervezői kávéd, csak meg kell találni a kapszulát. 
+      A sarokban egy átlátszó műanyag doboz, valószínűleg abban lesz.
+    objects:
+      - doboz
+    object_monster_blocked_message: ({foe}) is itt van. Mindenképp rá akar venni, hogy tábort szervezz!
+    random_encounter:
+      monster: pillango
+      chance_per_mille: 500
+      linger_timer: pillango_jelen
+      active_flag: new_monster_here
+      gone_flag: new_monster_gone
+      defeated_flag: new_monster_defeated
+      linger_presence_suffix: Pillangó lelkesen győzködi a jelenlevőket, hogy szervezzenek tábort. Remélhetőleg {minutes} perc múlva megunja, és elmegy másfelé.
+  - id: bufe
+    title: Büfé
+    image: bufe.svg
+    description: |-
+      Ez a büfé. Vehetnél Milkát, rizskását vagy szarvasi kávét, 
+      de most inkább a kapszulás kávéfőző érdekel. 
+      Egyszerű használni, csak bedobsz egy Kapszulát, és megnyomsz egy gombot.
+    objects:
+      - kavegep
+    object_monster_blocked_message: |-
+      {foe} erre kószál, és elég idegesnek tűnik...
+      a büfétartozásod szeretné behajtani!
+    random_encounter:
+      monster: joachim
+      chance_per_mille: 400
+      linger_timer: joachim_jelen
+      active_flag: new_monster_2_here
+      gone_flag: new_monster_2_gone
+      defeated_flag: new_monster_2_defeated
+      linger_presence_suffix: Joachim remélhetőleg megy műhelybe, és {minutes} perc múlva már nem lesz itt.
+  - id: muhely
+    title: Műhely
+    image: muhely.svg
+    description: Itt van a műhelyed. Addig nincs értelme bemenni, amíg nincs nálad kávé.
+    description_variants:
+      - required_condition: van_kave
+        description: Van kávéd, beléphetsz végre!
+    entry_events:
+      - vege
+    entry_events_condition: van_kave
+    objects: []
+  - id: tornaterem
+    title: tornaterem
+    image: tornaterem.svg
+    description: A tornateremben unatkozó gyerekek rohangásznak. Az egyik sarokban szivacskardokat veszel észre. Ha gondolod, átnézheted, hátha találsz valami kedvedre valót.
+    objects:
+      - larpsafe_kard
+  - id: dohanyzo
+    title: Dohányzó
+    description: |-
+      Itt mindig lézeng pár nikotinéhes kömtöző. A kis pavilon az eső ellen nyújt némi védelmet, de a szél keresztülfúj rajta.
+      Fázósan húzod össze magadon a kabátot. Szonja rád pillant, tekintetétől még jobban fázni kezdesz, mindjárt megkérdezi, mikor adod le a régóta ígért cikked. Ehelyett csak annyit kérdez: Tudod, ki szerepelt a XVII/11.-es Lassi címlapján?
+    objects: []
+    puzzle: lassi
+    description_variants:
+      - required_condition: van_muzliszelet
+        description: A beszélgetés a közgyűlésről és pályázatokról folyik. Jobb, ha odébálsz, mielőtt egyesületi munkán érnek.
+puzzles:
+  - id: lassi
+    completion_flag: lassi_valasz
+    solutions:
+      - nem tudom
+      - nemtudom
+      - nem emlékszem
+      - nem emlekszem
+      - fogalmam sincs
+      - ki tudja
+      - galadriel
+    success_message: Szonja fáradtan bólint, majd a zsebébe nyúl, és kihalászik egy műzliszeletet. "A büfében vettem tegnap, és a kabátomban maradt. Elég rosszul nézel ki, tessék, edd meg te". Megköszönöd és elteszed a szeletet.
+    success_events:
+      - muzliszelet_kap
+objects:
+  - id: doboz
+    title: doboz
+    image: doboz.svg
+    description: |-
+      Ez egy rumlis doboz. Van benne műanyag spárga, sátorcövek, hosszabbító, egy beszáradt tubus festék, és végül az alján...
+      egy keskeny, hosszúkás Startbacks doboz, tele kapszulával!
+      A keresésed eredményeként magadhoz veszel egy Kapszulát.
+    interaction_events:
+      - kapszula_megvan
+    description_variants:
+      - required_condition: van_kapszula
+        description: |-
+          "Naponta csak egy szervezői kávé jár!"
+          Éogil kiáltására összehúzod magad, és békén hagyod a dobozt.
+      - required_condition: van_kave
+        description: |-
+          "Naponta csak egy szervezői kávé jár!"
+          Éogil kiáltására összehúzod magad, és békén hagyod a dobozt.
+  - id: kavegep
+    title: kávégép
+    image: kavegep.svg
+    description: |-
+      Ez a kávégép. Most éppen nem csinál semmit — nincs nálad kapszula.
+      Jobb nem terheln a büfészámlád, inkább keresel a raktárban egy szervezőit.
+    interaction_events:
+      - kave_megvan
+    description_variants:
+      - required_condition: van_kave
+        description: Már van kávéd. Jobb, ha odébbálsz, mielőtt kiderül, nálad telt meg a gyűjtő rekesz.
+      - required_condition: van_kapszula
+        description: Fogod a kapszulát, amit hoztál, és rögtön használod is. A gép aggaszóan nyöszörög, de végül kiengedi az éltető nedűt. Végre megszerezted a Kávéd!
+    required_condition: van_kapszula
+  - id: larpsafe_kard
+    title: larpsafe kard
+    image: larpsafe_kard.svg
+    description: |-
+      egy Larpsafe kardot veszel ki a kupacból. Nem szúrhatsz vele, és ne feledd, maradj kontrollban!
+      Mostantól van egy kardod, amivel nagyokat  csaphatsz mások hasára.
+    interaction_events:
+      - kardot_felvesz
+    description_variants:
+      - required_condition: van_kard
+        description: |-
+          Már van egy Larpsafe kardod. 
+          Legyen neked elég egy.
+items:
+  - id: kapszula
+    title: kapszula
+    image: kapszula.svg
+    description: ez egy kávé kapszula. Piros. Nem tudod, az mit jelent, de reméled, nem azt, hogy koffeinmentes.
+  - id: kave
+    title: kávé
+    image: kave.svg
+    description: egy bögre meleg kávé. Egészen meghatódsz tőle.
+  - id: larpsafe_kard
+    title: Larpsafe kard
+    image: larpsafe_kard.svg
+    description: larpsafe kard. KONTROLL!
+    modifiers:
+      damage: 2
+  - id: muzliszelet
+    title: műzliszelet
+    description: Egy ízletes, áfonyás ízű műzliszelet. Egy kicsivel jobban érzed magad tőle.
+    modifiers:
+      hp: 2
+monsters:
+  - id: pillango
+    title: Pillangó
+    image: pillango.svg
+    hp: 10
+    damage: 4
+    presence_description: Pillangó be akar húzni táborszervezésre. Próbálsz ellenállni, amíg csak tudsz!
+    victory_events:
+      - pillango_legyozve
+    rewards:
+      score: 3
+    defeated_description: Sikerült elég ürügyet találnod és nem leszel szervező. Pillangó feladja a győzködésed, és odébbáll.
+  - id: joachim
+    title: Joachim
+    image: joachim.svg
+    hp: 10
+    damage: 3
+    presence_description: Joachim a büfétartozásoddal hozakodik elő. Nincs most nálad pénz, legalábbis ezt próbálod elmondani.
+    victory_events:
+      - joachim_legyozve
+    rewards:
+      score: 3
+    defeated_description: Megadóan kifizeted a tartozásod. Joachim morogva elsétál.
+timers:
+  - id: pillango_jelen
+    duration_minutes: 2
+    expiration_event: Pillango_elmegy
+  - id: joachim_jelen
+    duration_minutes: 2
+    expiration_event: joachim_elmegy
+events:
+  - id: player_death
+    actions:
+      - type: set_flag
+        parameters:
+          flag: needs_hospital
+  - id: kapszula_megvan
+    actions:
+      - type: add_item
+        parameters:
+          item: kapszula
+      - type: modify_score
+        parameters:
+          amount: 1
+  - id: kave_megvan
+    actions:
+      - type: add_item
+        parameters:
+          item: kave
+      - type: remove_item
+        parameters:
+          item: kapszula
+  - id: pillango_legyozve
+    actions:
+      - type: set_flag
+        parameters:
+          flag: new_monster_defeated
+      - type: set_flag
+        parameters:
+          flag: pillango_elment
+      - type: clear_flag
+        parameters:
+          flag: new_monster_here
+      - type: expire_timer
+        parameters:
+          timer: pillango_jelen
+  - id: joachim_legyozve
+    actions:
+      - type: set_flag
+        parameters:
+          flag: new_monster_2_defeated
+      - type: set_flag
+        parameters:
+          flag: joachim_elment
+      - type: clear_flag
+        parameters:
+          flag: new_monster_2_here
+      - type: expire_timer
+        parameters:
+          timer: joachim_jelen
+  - id: Pillango_elmegy
+    actions:
+      - type: set_flag
+        parameters:
+          flag: new_monster_gone
+      - type: set_flag
+        parameters:
+          flag: pillango_elment
+      - type: clear_flag
+        parameters:
+          flag: new_monster_here
+      - type: expire_timer
+        parameters:
+          timer: pillango_jelen
+  - id: joachim_elmegy
+    actions:
+      - type: set_flag
+        parameters:
+          flag: new_monster_2_gone
+      - type: set_flag
+        parameters:
+          flag: joachim_elment
+      - type: clear_flag
+        parameters:
+          flag: new_monster_2_here
+      - type: expire_timer
+        parameters:
+          timer: joachim_jelen
+  - id: hospital_recovery
+    actions:
+      - type: restore_hp
+        parameters: {}
+      - type: clear_flag
+        parameters:
+          flag: needs_hospital
+  - id: infirmary_rest
+    actions:
+      - type: restore_hp
+        parameters: {}
+  - id: vege
+    actions:
+      - type: set_flag
+        parameters:
+          flag: adventure_complete
+  - id: kardot_felvesz
+    actions:
+      - type: add_item
+        parameters:
+          item: larpsafe_kard
+      - type: modify_score
+        parameters:
+          amount: 1
+  - id: muzliszelet_kap
+    actions:
+      - type: add_item
+        parameters:
+          item: muzliszelet
+      - type: modify_score
+        parameters:
+          amount: 1
+conditions:
+  - id: van_kave
+    type: inventory_contains
+    parameters:
+      item: kave
+  - id: van_kard
+    type: inventory_contains
+    parameters:
+      item: larpsafe_kard
+  - id: van_kapszula
+    type: inventory_contains
+    parameters:
+      item: kapszula
+  - id: van_muzliszelet
+    type: inventory_contains
+    parameters:
+      item: muzliszelet
+qr_mappings:
+  - id: install_qr
+    code: ADV-INSTALL
+    target:
+      type: adventure
+      id: komt
+  - id: aula_qr
+    code: MYAD-AULA
+    target:
+      type: room
+      id: aula
+  - id: raktar_qr
+    code: MYAD-RAKTAR
+    target:
+      type: room
+      id: raktar
+  - id: bufe_qr
+    code: MYAD-BUFE
+    target:
+      type: room
+      id: bufe
+  - id: muhely_qr
+    code: MYAD-MUHELY
+    target:
+      type: room
+      id: muhely
+  - id: doboz_qr
+    code: MYAD-DOBOZ
+    target:
+      type: object
+      id: doboz
+  - id: kavegep_qr
+    code: MYAD-KAVEGEP
+    target:
+      type: object
+      id: kavegep
+  - id: larpsafe_kard_qr
+    code: KO-LARPSAFE-KARD
+    target:
+      type: object
+      id: larpsafe_kard
+  - id: tornaterem_qr
+    code: KO-TORNATEREM
+    target:
+      type: room
+      id: tornaterem
+  - id: dohanyzo_qr
+    code: KO-DOHANYZO
+    target:
+      type: room
+      id: dohanyzo
+design:
+  layout:
+    version: 1
+    nodes:
+      room:aula:
+        x: 0.5
+        y: 0.5
+      room:raktar:
+        x: 0.3408333333333333
+        y: 0.4568359375
+        floor: default
+      object:doboz:
+        x: 0.33875
+        y: 0.3762109375
+        floor: default
+      item:kapszula:
+        x: 0.42
+        y: 0.3587109375
+        floor: default
+      item:kave:
+        x: 0.10512662559890486
+        y: 0.7039688943788502
+        floor: default
+      monster:pillango:
+        x: 0.42591652028474053
+        y: 0.46809077040939323
+        floor: default
+      monster:joachim:
+        x: 0.11993668720054756
+        y: 0.5740741305184806
+        floor: default
+      object:kavegep:
+        x: 0.03651868630414907
+        y: 0.6708183654771996
+        floor: default
+      room:bufe:
+        x: 0.043333333333333335
+        y: 0.5718359375
+        floor: default
+      room:muhely:
+        x: 0.29833333333333334
+        y: 0.5793359375
+        floor: default
+      room:tornaterem:
+        x: 0.869670542635659
+        y: 0.5660882994186046
+        floor: default
+      object:larpsafe_kard:
+        x: 0.9225532945736432
+        y: 0.6194767441860465
+      item:larpsafe_kard:
+        x: 0.9733527131782945
+        y: 0.6300417877906976
+        floor: default
+      room:dohanyzo:
+        x: 0.611653994682078
+        y: 0.7199494587452242
+        floor: default
+      item:muzliszelet:
+        x: 0.6311603391164714
+        y: 0.7211281713655551
+        floor: default
+  floors:
+    - id: default
+      title: Ground floor
+      image: plans/alaprajz.png
+      width: 1200
+      height: 800

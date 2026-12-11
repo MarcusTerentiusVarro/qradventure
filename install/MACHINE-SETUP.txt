@@ -1,0 +1,69 @@
+QR Adventure — setup on a machine WITHOUT Cursor
+========================================================
+
+OFFLINE WINDOWS PACKAGE (Node included — users do NOT install from nodejs.org)
+------------------------------------------------------------------------------
+Before you ZIP the project for others, on a PC with internet run ONCE:
+
+  install\fetch-node-redist.bat
+
+Ship the whole project including:
+
+  install\redist\win-x64\   (node.exe, npm.cmd, …)
+
+End users only need:
+  • This project folder (with redist inside)
+  • Internet for the first npm install (project dependencies only)
+
+WINDOWS (easiest)
+-----------------
+1. Unzip the package.
+2. Double-click:  install\setup-machine.bat
+
+   If npm fails with certificate / SSL errors (common on corporate PCs):
+   Open PowerShell in the project folder and run:
+     .\install\setup-machine.ps1 -InsecureNpm -Quick
+
+3. After success:
+   • Play:   double-click install\run-player.bat   → open http://localhost:5173
+           First-time demo adventure (Hungarian): http://localhost:5173/?install=black_tower
+           (or pick "A fekete torony (bemutató)" on the install screen)
+   • Author: double-click install\run-studio.bat   → open http://localhost:5174
+
+Log file: install\setup-machine.log
+
+If redist is missing (developers only):
+  Install Node.js 18+ from https://nodejs.org/ OR run fetch-node-redist.bat before shipping.
+
+WINDOWS (full CI-like setup)
+----------------------------
+  .\install\setup-machine.ps1 -Full
+  (install + tests + production builds — slower)
+
+macOS / LINUX
+-------------
+  chmod +x install/setup-machine.sh install/run-player.sh install/run-studio.sh
+  ./install/setup-machine.sh --quick
+  (System Node.js 18+ still required on Mac/Linux — bundle script is Windows-only.)
+
+Corporate npm TLS:
+  ./install/setup-machine.sh --insecure-npm --quick
+
+WHAT GETS INSTALLED
+-------------------
+  packages/engine   — game rules runtime
+  adventures/       — Black Tower (demo, HU) + Locked Gate (POC)
+  apps/web          — player app (magyar felület)
+  apps/studio       — authoring UI
+
+No Cursor, no VS Code required.
+
+MORE OPTIONS
+------------
+See INSTALL.md and README.hu.md (Hungarian).
+
+TROUBLESHOOTING
+---------------
+• "node is not recognized" → include install\redist\win-x64 in your ZIP, or run fetch-node-redist.bat
+• Studio import errors → run setup-machine again from repo root.
+• Ports busy → change ports in apps/web/vite.config.ts (5173) or apps/studio/vite.config.ts (5174).

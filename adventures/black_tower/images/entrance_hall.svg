@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#1A1525"/>
+  <rect x="0" y="320" width="800" height="130" fill="#2D2640" stroke="#0D0A14" stroke-width="4"/>
+  <path d="M200 320 L200 60 L400 20 L600 60 L600 320 Z" fill="#3A3348" stroke="#E8E0F0" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="280" y="320" width="240" height="130" fill="#1A1520" stroke="#E8E0F0" stroke-width="5"/>
+  <path d="M350 320 L350 140 L400 100 L450 140 L450 320" fill="#0D0A14" stroke="#9A8FB0" stroke-width="4"/>
+  <ellipse cx="400" cy="75" rx="8" ry="12" fill="#5C5470"/>
+  <rect x="120" y="280" width="50" height="40" fill="#4A4258" stroke="#E8E0F0" stroke-width="3" rx="4"/>
+  <rect x="630" y="280" width="50" height="40" fill="#4A4258" stroke="#E8E0F0" stroke-width="3" rx="4"/>
+  <path d="M100 80 Q400 120 700 90" fill="none" stroke="#6A5F82" stroke-width="3" opacity="0.6"/>
+  <text x="400" y="400" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="28" font-weight="bold" fill="#7A7090">FEKETE TORONY</text>
+</svg>

@@ -1,0 +1,303 @@
+adventure:
+  id: poc_gate
+  title: The Locked Gate
+  version: "1.5"
+  description: |
+    A short demo adventure. Pass the castle gate into the courtyard, brave Krampus if he appears, then reach the inner sanctum and claim the relic.
+  entry_room: castle_gate
+  completion_flag: adventure_complete
+  end_message: |
+    You claimed the vault relic. The Locked Gate demo is complete — thanks for playing. Your score reflects how far you explored.
+  welcome_message: |
+    Welcome, traveler. This adventure is played by scanning QR codes in the real world. Your progress is saved on this device.
+  install_notice: |
+    By tapping Continue, you download the adventure package to this device. No account is required. Gameplay works offline after download.
+  death_recovery_event: player_death
+  hospital_room: infirmary
+  hospital_recovery_event: hospital_recovery
+  language: en
+rooms:
+  - id: castle_gate
+    title: Castle Gate
+    image: castle_gate.svg
+    description: |
+      A plain archway looks out on the courtyard. There is nothing else worth your time here — scan onward when you are ready.
+    entry_events:
+      - arrived_gate
+  - id: entrance
+    title: Courtyard
+    image: entrance.svg
+    description: |
+      Moss covers the stones. A barred gate leads to the inner sanctum. A weathered chest sits near the wall.
+    description_variants:
+      - required_condition: vault_dust_settling
+        description: |
+          Moss covers the stones. You hold the bronze key, but chalky dust still pours from the sanctum door — wait until it settles before you enter.
+      - required_condition: has_bronze_key
+        description: |
+          Moss covers the stones. You hold the bronze key; the sanctum door stands ready. The weathered chest is nearby.
+    objects:
+      - treasure_chest
+    entry_events:
+      - arrived_courtyard
+    random_encounter:
+      monster: krampus
+      chance_per_mille: 300
+      linger_timer: krampus_linger
+      active_flag: krampus_here
+      gone_flag: krampus_gone
+      defeated_flag: krampus_defeated
+  - id: infirmary
+    title: Courtyard Infirmary
+    image: infirmary.svg
+    description: |
+      Sister Marna's quiet ward. Scraped knuckles and bruised pride are mended here so you can try again.
+    entry_events:
+      - infirmary_rest
+  - id: inner_vault
+    title: Inner Sanctum
+    image: inner_vault.svg
+    description: |
+      Dim light glints on heaped coins and dust. At the far end rests a sealed reliquary.
+    description_variants:
+      - required_condition: adventure_complete
+        description: |
+          The sanctum is quiet now. The reliquary stands open; its prize is gone.
+    required_condition: inner_sanctum_ready
+    blocking_encounter: vault_blob
+    objects:
+      - sealed_reliquary
+    entry_events:
+      - arrived_vault
+objects:
+  - id: treasure_chest
+    title: Weathered Chest
+    image: chest.svg
+    description: A small chest with a simple latch. Something metallic glints inside.
+    description_variants:
+      - required_condition: has_bronze_key
+        description: |
+          The chest stands open. You already took the bronze key; only straw padding remains.
+    interaction_events:
+      - open_chest
+  - id: sealed_reliquary
+    title: Sealed Reliquary
+    image: reliquary.svg
+    description: |
+      A crystal reliquary under a wax seal. Symbols match the gate you unlocked.
+    description_variants:
+      - required_condition: adventure_complete
+        description: |
+          The reliquary is empty. Whatever shone here now travels with you as memory and score.
+    interaction_events:
+      - claim_relic
+items:
+  - id: bronze_key
+    title: Bronze Key
+    description: A short bronze key that fits the inner gate.
+  - id: wooden_cudgel
+    title: Wooden Cudgel
+    description: A stout stick, good enough to swing.
+    modifiers:
+      damage: 2
+events:
+  - id: arrived_gate
+    actions:
+      - type: set_flag
+        parameters:
+          flag: visited_gate
+  - id: arrived_courtyard
+    actions:
+      - type: set_flag
+        parameters:
+          flag: visited_courtyard
+  - id: open_chest
+    actions:
+      - type: add_item
+        parameters:
+          item: bronze_key
+      - type: add_item
+        parameters:
+          item: wooden_cudgel
+      - type: set_flag
+        parameters:
+          flag: chest_opened
+      - type: start_timer
+        parameters:
+          timer: vault_settle
+  - id: arrived_vault
+    actions:
+      - type: modify_score
+        parameters:
+          amount: 10
+      - type: set_flag
+        parameters:
+          flag: visited_vault
+  - id: vault_settle_done
+    actions:
+      - type: set_flag
+        parameters:
+          flag: vault_air_still
+      - type: modify_score
+        parameters:
+          amount: 2
+      - type: expire_timer
+        parameters:
+          timer: vault_settle
+  - id: claim_relic
+    actions:
+      - type: modify_score
+        parameters:
+          amount: 25
+      - type: set_flag
+        parameters:
+          flag: adventure_complete
+  - id: player_death
+    actions:
+      - type: set_flag
+        parameters:
+          flag: needs_hospital
+      - type: modify_score
+        parameters:
+          amount: -3
+  - id: hospital_recovery
+    actions:
+      - type: restore_hp
+        parameters: {}
+      - type: clear_flag
+        parameters:
+          flag: needs_hospital
+  - id: infirmary_rest
+    actions:
+      - type: restore_hp
+        parameters: {}
+  - id: defeat_blob
+    actions:
+      - type: set_flag
+        parameters:
+          flag: blob_defeated
+  - id: defeat_krampus
+    actions:
+      - type: set_flag
+        parameters:
+          flag: krampus_defeated
+      - type: clear_flag
+        parameters:
+          flag: krampus_here
+      - type: stop_timer
+        parameters:
+          timer: krampus_linger
+  - id: krampus_linger_done
+    actions:
+      - type: set_flag
+        parameters:
+          flag: krampus_gone
+      - type: clear_flag
+        parameters:
+          flag: krampus_here
+      - type: expire_timer
+        parameters:
+          timer: krampus_linger
+conditions:
+  - id: has_bronze_key
+    type: inventory_contains
+    parameters:
+      item: bronze_key
+  - id: adventure_complete
+    type: flag_equals
+    parameters:
+      flag: adventure_complete
+      value: true
+  - id: vault_air_still
+    type: flag_equals
+    parameters:
+      flag: vault_air_still
+      value: true
+  - id: vault_dust_settling
+    type: timer_active
+    parameters:
+      timer: vault_settle
+  - id: inner_sanctum_ready
+    type: and
+    parameters:
+      operands:
+        - has_bronze_key
+        - vault_air_still
+  - id: blob_defeated
+    type: flag_equals
+    parameters:
+      flag: blob_defeated
+      value: true
+  - id: blob_lurks
+    type: not
+    parameters:
+      operands:
+        - blob_defeated
+monsters:
+  - id: krampus
+    title: Krampus
+    hp: 5
+    damage: 5
+    presence_description: |
+      Krampus blocks the courtyard (HP 5, DMG 5).
+    retreat_message: |
+      You back away toward the gate before he decides to chase you.
+    victory_events:
+      - defeat_krampus
+  - id: vault_blob
+    title: Fierce Blob
+    hp: 6
+    damage: 2
+    required_condition: blob_lurks
+    presence_description: |
+      A fierce blob squats between you and the reliquary (HP 6, DMG 2).
+    defeated_description: |
+      A dead blob lies in the dust where it once blocked your path.
+    retreat_message: |
+      The blob did not see you. Better retreat now before it notices.
+    victory_events:
+      - defeat_blob
+qr_mappings:
+  - id: install_qr
+    code: POC-INSTALL
+    target:
+      type: adventure
+      id: poc_gate
+  - id: hospital_qr
+    code: POC-HOSPITAL
+    target:
+      type: room
+      id: infirmary
+  - id: gate_qr
+    code: POC-GATE
+    target:
+      type: room
+      id: castle_gate
+  - id: entrance_qr
+    code: POC-ENTRANCE
+    target:
+      type: room
+      id: entrance
+  - id: vault_qr
+    code: POC-VAULT
+    target:
+      type: room
+      id: inner_vault
+  - id: chest_qr
+    code: POC-CHEST
+    target:
+      type: object
+      id: treasure_chest
+  - id: reliquary_qr
+    code: POC-RELIC
+    target:
+      type: object
+      id: sealed_reliquary
+timers:
+  - id: vault_settle
+    duration_minutes: 2
+    expiration_event: vault_settle_done
+  - id: krampus_linger
+    duration_minutes: 2
+    expiration_event: krampus_linger_done
+puzzles: []

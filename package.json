@@ -1,0 +1,21 @@
+{
+  "name": "qr-adventure",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "bundle-node-redist": "powershell -NoProfile -ExecutionPolicy Bypass -File install/fetch-node-redist.ps1",
+    "package-zip": "powershell -NoProfile -ExecutionPolicy Bypass -File install/package-distribution-zip.ps1",
+    "setup": "node scripts/setup-framework.mjs",
+    "dev": "npm run dev -w @qr-adventure/web",
+    "sync-adventures": "npm run sync-adventures -w @qr-adventure/web",
+    "dev:studio": "npm run dev -w @qr-adventure/studio",
+    "build": "npm run build -w @qr-adventure/engine && npm run sync-adventures -w @qr-adventure/web && npm run build -w @qr-adventure/web && npm run build -w @qr-adventure/studio",
+    "test": "npm run test -w @qr-adventure/engine && npm run test -w @qr-adventure/studio"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

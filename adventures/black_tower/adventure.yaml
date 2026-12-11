@@ -1,0 +1,428 @@
+adventure:
+  id: black_tower
+  title: A fekete torony
+  version: "1.0"
+  author: QR Adventure Engine
+  language: hu
+  description: >
+    Demo kaland a játék szemléltetéséhez. Fedezd fel a fekete torony titkait, és találd meg a koronát!
+  entry_room: entrance_hall
+  completion_flag: adventure_complete
+  end_message: >
+    A korona a táskádban van, a torony elfogad új urának.
+    A pontjaid mutatják, mennyire voltál ügyes ebben a kalandban.
+  welcome_message: >
+    Üdvözlünk a fekete toronyban. Scaneld be a QR-kódokat, hogy bejárhasd a torony romjait.
+    A haladást ez a készülék tárolja; a játékhoz innen már nincs szükséged internetre.
+  install_notice: >
+    A Folytatásra kattintva letöltöd a kaland szövegét és képeit a készülékedre. Ha befejeződött
+    a letöltés, már teljesen offline is folytathatod a játékot (képek is a készüléken maradnak).
+  needs_hospital_message: >
+    Rossz állapotban vagy. Keresd fel a pihenő kápolna QR-kódját.
+  death_recovery_message: >
+    Elesél a harcban. Rossz állapotban vagy — keresd fel a pihenő kápolna QR-kódját, hogy felépülj.
+  death_recovery_event: player_death
+  hospital_room: chapel
+  hospital_recovery_event: hospital_recovery
+
+rooms:
+  - id: entrance_hall
+    title: Bejárati csarnok
+    image: entrance_hall.svg
+    description: >
+      A fekete torony előtt állsz. Hűvös szellőt érzel egy, a föld alá vezető nyílásból.
+      Semmi egyéb érdekesség nincs itt.
+    entry_events:
+      - arrived_entrance
+
+  - id: grounds
+    title: Toronyudvar
+    image: grounds.svg
+    description: >
+      Mindent benőttek a gyomok. Egy vasalt ajtót látsz, ami a könyvtár felé vezet;
+      mohos lépcsőkön pedig a kriptába juthatsz.
+    description_variants:
+      - required_condition: seal_settling
+        description: >
+          Mindent benőttek a gyomok. A rúnák még halványan derengenek. Várd meg, míg elül a varázslat,
+          hogy beléphess a kriptába.
+      - required_condition: has_bronze_key
+        description: >
+          Nálad van a bronzkulcs; a kripta ajtaja hívogatóan dereng.
+    entry_events:
+      - arrived_grounds
+    random_encounter:
+      monster: tower_shade
+      chance_per_mille: 300
+      linger_timer: shade_linger
+      active_flag: shade_here
+      gone_flag: shade_gone
+      defeated_flag: shade_defeated
+
+  - id: library
+    title: Poros könyvtár
+    image: library.svg
+    description: >
+      Egérrágta fóliánsok alatt roskadoznak a korhadt polcok. Egy kőpedesztálhoz kéziratot láncoltak,
+      egy rozsdás kard lóg az egyik falon.
+    objects:
+      - ancient_book
+      - iron_sword
+      - rune_pedestal
+
+  - id: crypt
+    title: Ősi kripta
+    image: crypt.svg
+    description: >
+      A levegő hűvös és nyirkos. Egy vas korona dereng egy kőszarkofág tetején.
+    description_variants:
+      - required_condition: adventure_complete
+        description: >
+          A kripta csendes. A szarkofág már üres — a korona a tiéd.
+    required_condition: crypt_ready
+    blocking_encounter: orc_guard
+    objects:
+      - iron_crown
+    entry_events:
+      - arrived_crypt
+
+  - id: chapel
+    title: Pihenő kápolna
+    image: chapel.svg
+    description: >
+      Gyertyacsonkok és gyolcsok. Itt pihenhetsz és elláthatod a sebeidet.
+    entry_events:
+      - infirmary_rest
+
+puzzles:
+  - id: tower_rune_quiz
+    completion_flag: tower_rune_quiz_solved
+    solutions:
+      - fekete torony
+      - torony
+      - black tower
+      - tower
+    success_message: >
+      Siker! A pedesztál felvillan, majd kihuny a mágikus derengés.
+
+objects:
+  - id: ancient_book
+    title: Ősi könyv
+    image: ancient_book.svg
+    description: >
+      Poros kéziratot láncoltak a pedesztálhoz. A nyitott oldalon egy kapu és egy furcsa kulcs képe látható.
+    description_variants:
+      - required_condition: has_bronze_key
+        description: >
+          Üres láncok csörögnek ott, ahol a kézirat feküdt. Már elvitted, amire szükséged volt.
+    interaction_events:
+      - read_book
+
+  - id: iron_sword
+    title: Vas kard
+    image: iron_sword.svg
+    description: >
+      Nehéz vaskard egy fali tartón. Az élén letörések vannak, de még használható.
+    description_variants:
+      - required_condition: has_iron_sword
+        description: >
+          Csak egy meghajlott tartó maradt — már elvitted a kardot.
+    interaction_events:
+      - take_iron_sword
+
+  - id: rune_pedestal
+    title: Rúnás pedesztál
+    image: rune_pedestal.svg
+    description: >
+      Kopott rúnák kerítik a talapzatot. Kérdezik: Melyik rom viseli még a nevét, noha nincs tetőzet rajta?
+    description_variants:
+      - required_condition: tower_rune_quiz_done
+        description: >
+          A rúnák már halványak. Megválaszoltad a kérdésüket.
+    puzzle: tower_rune_quiz
+
+  - id: iron_crown
+    title: Vas korona
+    image: iron_crown.svg
+    description: >
+      Nehéz vaskorona, toronycímekkel díszítve. Élő fejen nem helye.
+    description_variants:
+      - required_condition: adventure_complete
+        description: >
+          A talapzat üres. A torony díjza veled utazik.
+    interaction_events:
+      - claim_crown
+
+items:
+  - id: bronze_key
+    title: Bronzkulcs
+    description: Illik a kripta külső zárjához.
+
+  - id: iron_sword
+    title: Vas kard
+    description: Megviselt vaspenge a könyvtár faláról.
+    modifiers:
+      damage: 2
+
+events:
+  - id: arrived_entrance
+    actions:
+      - type: set_flag
+        parameters:
+          flag: visited_entrance
+
+  - id: arrived_grounds
+    actions:
+      - type: set_flag
+        parameters:
+          flag: visited_grounds
+
+  - id: arrived_crypt
+    actions:
+      - type: modify_score
+        parameters:
+          amount: 10
+      - type: set_flag
+        parameters:
+          flag: visited_crypt
+
+  - id: read_book
+    actions:
+      - type: add_item
+        parameters:
+          item: bronze_key
+      - type: set_flag
+        parameters:
+          flag: book_read
+      - type: start_timer
+        parameters:
+          timer: gate_seal
+      - type: modify_score
+        parameters:
+          amount: 2
+
+  - id: take_iron_sword
+    actions:
+      - type: add_item
+        parameters:
+          item: iron_sword
+
+  - id: gate_seal_done
+    actions:
+      - type: set_flag
+        parameters:
+          flag: gate_open
+      - type: modify_score
+        parameters:
+          amount: 2
+      - type: expire_timer
+        parameters:
+          timer: gate_seal
+
+  - id: claim_crown
+    actions:
+      - type: modify_score
+        parameters:
+          amount: 25
+      - type: set_flag
+        parameters:
+          flag: adventure_complete
+
+  - id: player_death
+    actions:
+      - type: set_flag
+        parameters:
+          flag: needs_hospital
+      - type: modify_score
+        parameters:
+          amount: -3
+
+  - id: hospital_recovery
+    actions:
+      - type: restore_hp
+        parameters: {}
+      - type: clear_flag
+        parameters:
+          flag: needs_hospital
+
+  - id: infirmary_rest
+    actions:
+      - type: restore_hp
+        parameters: {}
+
+  - id: defeat_orc
+    actions:
+      - type: set_flag
+        parameters:
+          flag: orc_defeated
+
+  - id: defeat_shade
+    actions:
+      - type: set_flag
+        parameters:
+          flag: shade_defeated
+      - type: clear_flag
+        parameters:
+          flag: shade_here
+      - type: stop_timer
+        parameters:
+          timer: shade_linger
+
+  - id: shade_linger_done
+    actions:
+      - type: set_flag
+        parameters:
+          flag: shade_gone
+      - type: clear_flag
+        parameters:
+          flag: shade_here
+      - type: expire_timer
+        parameters:
+          timer: shade_linger
+
+conditions:
+  - id: has_bronze_key
+    type: inventory_contains
+    parameters:
+      item: bronze_key
+
+  - id: has_iron_sword
+    type: inventory_contains
+    parameters:
+      item: iron_sword
+
+  - id: tower_rune_quiz_done
+    type: flag_equals
+    parameters:
+      flag: tower_rune_quiz_solved
+      value: true
+
+  - id: adventure_complete
+    type: flag_equals
+    parameters:
+      flag: adventure_complete
+      value: true
+
+  - id: gate_open
+    type: flag_equals
+    parameters:
+      flag: gate_open
+      value: true
+
+  - id: seal_settling
+    type: timer_active
+    parameters:
+      timer: gate_seal
+      blocked_message: >
+        A rúnák még dolgoznak. Próbáld újra {time} után.
+
+  - id: crypt_ready
+    type: and
+    parameters:
+      operands:
+        - has_bronze_key
+        - gate_open
+
+  - id: orc_defeated
+    type: flag_equals
+    parameters:
+      flag: orc_defeated
+      value: true
+
+  - id: orc_lurks
+    type: not
+    parameters:
+      operands:
+        - orc_defeated
+
+monsters:
+  - id: tower_shade
+    title: Toronyárnyék
+    hp: 5
+    damage: 4
+    presence_description: >
+      Egy toronyárnyék suhan át az udvaron (ÉP: 5, sebzés: 4).
+    victory_events:
+      - defeat_shade
+
+  - id: orc_guard
+    title: Ork őr
+    hp: 8
+    damage: 2
+    required_condition: orc_lurks
+    presence_description: >
+      Egy ork őr áll az útban a szarkofág előtt (ÉP: 8, sebzés: 2).
+    defeated_description: >
+      Az ork őr mozdulatlanul hever a talapzat mellett.
+    victory_events:
+      - defeat_orc
+
+qr_mappings:
+  - id: install_qr
+    code: BT-INSTALL
+    target:
+      type: adventure
+      id: black_tower
+
+  - id: hall_qr
+    code: BT-HALL
+    target:
+      type: room
+      id: entrance_hall
+
+  - id: grounds_qr
+    code: BT-GROUNDS
+    target:
+      type: room
+      id: grounds
+
+  - id: library_qr
+    code: BT-LIBRARY
+    target:
+      type: room
+      id: library
+
+  - id: crypt_qr
+    code: BT-CRYPT
+    target:
+      type: room
+      id: crypt
+
+  - id: chapel_qr
+    code: BT-CHAPEL
+    target:
+      type: room
+      id: chapel
+
+  - id: book_qr
+    code: BT-BOOK
+    target:
+      type: object
+      id: ancient_book
+
+  - id: sword_qr
+    code: BT-SWORD
+    target:
+      type: object
+      id: iron_sword
+
+  - id: rune_qr
+    code: BT-RUNE
+    target:
+      type: object
+      id: rune_pedestal
+
+  - id: crown_qr
+    code: BT-CROWN
+    target:
+      type: object
+      id: iron_crown
+
+timers:
+  - id: gate_seal
+    duration_minutes: 2
+    expiration_event: gate_seal_done
+
+  - id: shade_linger
+    duration_minutes: 2
+    expiration_event: shade_linger_done

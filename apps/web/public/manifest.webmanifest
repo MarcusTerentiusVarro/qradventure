@@ -1,0 +1,10 @@
+{
+  "name": "QR kaland",
+  "short_name": "QR kaland",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#1a2332",
+  "description": "Helyszín-alapú kaland QR-kódokkal",
+  "lang": "hu"
+}
