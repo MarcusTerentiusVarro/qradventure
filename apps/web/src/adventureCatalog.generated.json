@@ -1,0 +1,35 @@
+{
+  "defaultAdventureId": "black_tower",
+  "entries": {
+    "black_tower": {
+      "folder": "black_tower",
+      "label": "A fekete torony (bemutató)",
+      "installCode": "BT-INSTALL",
+      "title": "A fekete torony",
+      "language": "hu",
+      "roomCount": 5,
+      "objectCount": 4,
+      "monsterCount": 2
+    },
+    "komt": {
+      "folder": "komt",
+      "label": "KOMT",
+      "installCode": "KOMT-INSTALL",
+      "title": "KÖMT",
+      "language": "hu",
+      "roomCount": 6,
+      "objectCount": 3,
+      "monsterCount": 2
+    },
+    "poc_gate": {
+      "folder": "poc",
+      "label": "Zárt kapu (POC, angol)",
+      "installCode": "POC-INSTALL",
+      "title": "The Locked Gate",
+      "language": "en",
+      "roomCount": 4,
+      "objectCount": 2,
+      "monsterCount": 2
+    }
+  }
+}

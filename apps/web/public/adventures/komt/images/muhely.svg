@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#F0EBE3"/>
+  <rect x="0" y="310" width="800" height="140" fill="#7A6F63" stroke="#2D3436" stroke-width="5"/>
+  <rect x="100" y="160" width="600" height="150" fill="#B8A99A" stroke="#2D3436" stroke-width="5" rx="6"/>
+  <rect x="140" y="190" width="200" height="90" fill="#5C7CFA" stroke="#2D3436" stroke-width="4" rx="4"/>
+  <rect x="380" y="200" width="80" height="70" fill="#868E96" stroke="#2D3436" stroke-width="4"/>
+  <circle cx="420" cy="180" r="25" fill="#FAB005" stroke="#2D3436" stroke-width="4"/>
+  <path d="M520 250 L620 180 L650 220 L550 290 Z" fill="#E03131" stroke="#2D3436" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="200" y="80" width="400" height="60" fill="#FFE066" stroke="#2D3436" stroke-width="4" rx="4"/>
+  <text x="400" y="125" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="28" font-weight="bold" fill="#2D3436">MŰHELY</text>
+</svg>

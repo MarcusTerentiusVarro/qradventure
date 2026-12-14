@@ -6,7 +6,7 @@ import { createInitialState } from "./events.js";
 import { parseAdventurePackage } from "./parse.js";
 import { GameRuntime } from "./runtime.js";
 import { resolveObjectDescription } from "./runtime.js";
-import { validateAdventurePackage } from "./validate.js";
+import { assertValidAdventurePackage } from "./validate.js";
 
 const pocYaml = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "../../../adventures/poc/adventure.yaml"),
@@ -15,7 +15,7 @@ const pocYaml = readFileSync(
 
 describe("object description_variants", () => {
   const pkg = parseAdventurePackage(pocYaml);
-  validateAdventurePackage(pkg);
+  assertValidAdventurePackage(pkg);
   const chest = pkg.objects.find((o) => o.id === "treasure_chest")!;
 
   it("uses default text before the key is found", () => {
@@ -29,14 +29,21 @@ describe("object description_variants", () => {
     expect(resolveObjectDescription(pkg, state, chest)).toMatch(/stands open/i);
   });
 
-  it("updates in the game view after opening the chest", () => {
+  it("hides object text in room scene until scan", () => {
     const rt = new GameRuntime(pkg);
     rt.enterRoom("entrance");
-    const before = rt.buildView().objects.find((o) => o.id === "treasure_chest");
-    expect(before?.description).toMatch(/latch/i);
+    const roomView = rt.buildView();
+    expect(roomView.scene).toBe("room");
+    expect(roomView.focused_object).toBeNull();
+    expect(roomView.dev_room_objects.map((o) => o.title)).toContain("Weathered Chest");
 
-    rt.interactObject("treasure_chest");
-    const after = rt.buildView().objects.find((o) => o.id === "treasure_chest");
-    expect(after?.description).toMatch(/stands open/i);
+    const first = rt.examineObject("treasure_chest");
+    expect(first.view.scene).toBe("object");
+    expect(first.view.focused_object?.description).toMatch(/latch/i);
+    expect(first.view.inventory.some((i) => i.id === "bronze_key")).toBe(true);
+    expect(first.view.dev_room_objects.map((o) => o.title)).toContain("Weathered Chest");
+
+    rt.examineObject("treasure_chest");
+    expect(rt.buildView().focused_object?.description).toMatch(/stands open/i);
   });
 });

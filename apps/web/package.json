@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync-adventures": "node scripts/sync-adventure-packages.mjs",
+    "predev": "npm run sync-adventures",
     "dev": "vite",
+    "prebuild": "npm run sync-adventures",
     "build": "vite build",
     "preview": "vite preview"
   },

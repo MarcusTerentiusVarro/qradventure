@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#2A2235"/>
+  <ellipse cx="400" cy="380" rx="180" ry="35" fill="#1A1520"/>
+  <rect x="220" y="180" width="360" height="200" fill="#5C5670" stroke="#2D3436" stroke-width="6" rx="12"/>
+  <rect x="240" y="200" width="320" height="160" fill="#4A4558" stroke="#9A8CC0" stroke-width="4" rx="8"/>
+  <path d="M280 250 L320 220 L360 260 L340 300 L300 290 Z" fill="#7E57C2" stroke="#E1BEE7" stroke-width="3"/>
+  <circle cx="400" cy="270" r="35" fill="none" stroke="#B39DDB" stroke-width="5"/>
+  <path d="M400 235 L415 285 L385 285 Z" fill="#CE93D8" stroke="#2D3436" stroke-width="2"/>
+  <path d="M480 240 L500 280 L460 280 Z" fill="#9575CD" stroke="#E1BEE7" stroke-width="3"/>
+  <path d="M520 260 L540 300 L500 300 Z" fill="#7E57C2" stroke="#E1BEE7" stroke-width="3"/>
+  <ellipse cx="400" cy="160" rx="60" ry="15" fill="#B39DDB" opacity="0.35"/>
+  <text x="400" y="265" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="42" fill="#E1BEE7" opacity="0.9">?</text>
+</svg>

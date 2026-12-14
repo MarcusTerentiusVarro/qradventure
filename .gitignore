@@ -1,4 +1,10 @@
 node_modules/
 dist/
+*.tsbuildinfo
 *.log
+install/setup-machine.log
 .DS_Store
+
+# Portable Node redistributable (run install/fetch-node-redist.ps1 before shipping offline ZIP)
+install/redist/win-x64/
+install/redist/win-arm64/

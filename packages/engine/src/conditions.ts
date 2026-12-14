@@ -34,6 +34,32 @@ function evalNode(
       const value = params.value as boolean;
       return (state.world_state.flags[flag] ?? false) === value;
     }
+    case "timer_active": {
+      const timerId = params.timer as string;
+      const inst = state.world_state.timers[timerId];
+      return inst?.state === "active";
+    }
+    case "timer_expired": {
+      const timerId = params.timer as string;
+      const inst = state.world_state.timers[timerId];
+      return inst?.state === "expired";
+    }
+    case "current_room": {
+      const room = params.room as string;
+      return state.player_state.current_room === room;
+    }
+    case "hp_at_least":
+      return state.player_state.hp >= (params.value as number);
+    case "hp_at_most":
+      return state.player_state.hp <= (params.value as number);
+    case "hp_equals":
+      return state.player_state.hp === (params.value as number);
+    case "score_at_least":
+      return state.player_state.score >= (params.value as number);
+    case "score_at_most":
+      return state.player_state.score <= (params.value as number);
+    case "score_equals":
+      return state.player_state.score === (params.value as number);
     case "and": {
       const operands = params.operands as string[];
       return operands.every((id) => evaluateCondition(pkg, state, id, stack));

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="pocSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7EC8E3"/>
+      <stop offset="100%" stop-color="#B8E6F5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#pocSky)"/>
+  <ellipse cx="650" cy="80" rx="50" ry="50" fill="#FFE66D" stroke="#2D3436" stroke-width="4"/>
+  <rect x="0" y="320" width="800" height="130" fill="#6AAF5A" stroke="#2D3436" stroke-width="4"/>
+  <rect x="80" y="200" width="140" height="120" fill="#8B9AAB" stroke="#2D3436" stroke-width="5" rx="6"/>
+  <rect x="580" y="220" width="120" height="100" fill="#6E7F6A" stroke="#2D3436" stroke-width="5" rx="6"/>
+  <ellipse cx="200" cy="335" rx="90" ry="18" fill="#4A7A42"/>
+  <ellipse cx="500" cy="340" rx="120" ry="22" fill="#4A7A42"/>
+  <path d="M350 320 L350 140 L400 100 L450 140 L450 320 Z" fill="#7A6F5E" stroke="#2D3436" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="378" y="230" width="44" height="90" rx="20" fill="#3D3530" stroke="#2D3436" stroke-width="4"/>
+  <rect x="385" y="200" width="30" height="25" fill="#C9A227" stroke="#2D3436" stroke-width="3" rx="3"/>
+  <circle cx="120" cy="180" r="35" fill="#5D8A52" stroke="#2D3436" stroke-width="4"/>
+  <circle cx="700" cy="190" r="28" fill="#5D8A52" stroke="#2D3436" stroke-width="4"/>
+</svg>

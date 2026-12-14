@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#E7F5FF"/>
+  <ellipse cx="400" cy="380" rx="200" ry="30" fill="#ADB5BD" stroke="#2D3436" stroke-width="3"/>
+  <path d="M400 80 L440 320 L400 340 L360 320 Z" fill="#74C0FC" stroke="#2D3436" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="370" y="300" width="60" height="80" fill="#FAB005" stroke="#2D3436" stroke-width="4" rx="4"/>
+  <circle cx="400" cy="355" r="22" fill="#2D3436" stroke="#2D3436" stroke-width="3"/>
+  <text x="400" y="200" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="22" font-weight="bold" fill="#2D3436" transform="rotate(-5 400 200)">SAFE</text>
+</svg>

@@ -1,6 +1,33 @@
+import { normalizeDiscoveredRooms, normalizeScannedObjects } from "./player-map.js";
 import type { AdventurePackage, EventDefinition, StateStore } from "./types.js";
+import { runCombatEncounter } from "./combat-runner.js";
+import {
+  expireTimerInstance,
+  startTimerInstance,
+  stopTimerInstance,
+} from "./timers.js";
 
-const MAX_HP = 10;
+export const MAX_HP = 10;
+const DEFAULT_DAMAGE = 1;
+const MIN_DAMAGE = 0;
+
+export function cloneState(state: StateStore): StateStore {
+  const timers: StateStore["world_state"]["timers"] = {};
+  for (const [k, v] of Object.entries(state.world_state.timers)) {
+    timers[k] = { ...v };
+  }
+  return {
+    world_state: {
+      inventory: [...state.world_state.inventory],
+      flags: { ...state.world_state.flags },
+      timers,
+      encounter_nonce: state.world_state.encounter_nonce ?? 0,
+      discovered_rooms: [...normalizeDiscoveredRooms(state)],
+      scanned_objects: [...normalizeScannedObjects(state)],
+    },
+    player_state: { ...state.player_state },
+  };
+}
 
 export function executeEvent(
   pkg: AdventurePackage,
@@ -11,11 +38,16 @@ export function executeEvent(
   if (!event) {
     throw new Error(`Unknown event: ${eventId}`);
   }
+  const baseline = cloneState(state);
   let next = cloneState(state);
-  for (const action of event.actions) {
-    next = applyAction(pkg, next, action);
+  try {
+    for (const action of event.actions) {
+      next = applyAction(pkg, next, action);
+    }
+    return next;
+  } catch {
+    return baseline;
   }
-  return next;
 }
 
 export function executeEvents(
@@ -24,17 +56,6 @@ export function executeEvents(
   eventIds: string[],
 ): StateStore {
   return eventIds.reduce((s, id) => executeEvent(pkg, s, id), state);
-}
-
-function cloneState(state: StateStore): StateStore {
-  return {
-    world_state: {
-      inventory: [...state.world_state.inventory],
-      flags: { ...state.world_state.flags },
-      timers: { ...state.world_state.timers },
-    },
-    player_state: { ...state.player_state },
-  };
 }
 
 function applyAction(
@@ -80,11 +101,22 @@ function applyAction(
       next.player_state.hp = MAX_HP;
       return next;
     }
+    case "modify_damage": {
+      const amount = params.amount as number;
+      next.player_state.damage = Math.max(MIN_DAMAGE, next.player_state.damage + amount);
+      return next;
+    }
     case "modify_score": {
       const amount = params.amount as number;
       next.player_state.score += amount;
       return next;
     }
+    case "start_timer":
+      return startTimerInstance(pkg, next, params.timer as string);
+    case "stop_timer":
+      return stopTimerInstance(next, params.timer as string);
+    case "expire_timer":
+      return expireTimerInstance(next, params.timer as string);
     case "move_to_room": {
       const room = params.room as string;
       if (!pkg.rooms.some((r) => r.id === room)) {
@@ -92,6 +124,14 @@ function applyAction(
       }
       next.player_state.current_room = room;
       return next;
+    }
+    case "start_combat": {
+      const monster = params.monster as string;
+      const result = runCombatEncounter(pkg, next, monster);
+      if (!result.ok) {
+        throw new Error(`Combat failed: ${monster}`);
+      }
+      return result.state;
     }
     default:
       throw new Error(`Unsupported action type: ${action.type}`);
@@ -108,10 +148,14 @@ export function createInitialState(): StateStore {
       inventory: [],
       flags: {},
       timers: {},
+      encounter_nonce: 0,
+      discovered_rooms: [],
+      scanned_objects: [],
     },
     player_state: {
       current_room: null,
       hp: MAX_HP,
+      damage: DEFAULT_DAMAGE,
       score: 0,
     },
   };

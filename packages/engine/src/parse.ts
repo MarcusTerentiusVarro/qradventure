@@ -1,3 +1,4 @@
+import { normalizeDesignDocument } from "./design.js";
 import { parse as parseYaml } from "yaml";
 import type {
   AdventurePackage,
@@ -8,8 +9,8 @@ import type {
 function normalizeQrTarget(raw: QrMapping["target"]): QrMappingTarget {
   if (typeof raw === "string") {
     const [type, id] = raw.split(":");
-    if ((type === "room" || type === "object") && id) {
-      return { type, id };
+    if ((type === "room" || type === "object" || type === "adventure" || type === "monster") && id) {
+      return { type: type as QrMappingTarget["type"], id };
     }
     throw new Error(`Invalid QR target shorthand: ${raw}`);
   }
@@ -22,6 +23,7 @@ export function parseAdventurePackage(yamlText: string): AdventurePackage {
     throw new Error("Adventure package missing adventure.id");
   }
   doc.rooms ??= [];
+  doc.puzzles ??= [];
   doc.objects ??= [];
   doc.items ??= [];
   doc.monsters ??= [];
@@ -34,6 +36,8 @@ export function parseAdventurePackage(yamlText: string): AdventurePackage {
     ...m,
     target: normalizeQrTarget(m.target),
   }));
+
+  doc.design = normalizeDesignDocument(doc.design) ?? undefined;
 
   return doc;
 }
