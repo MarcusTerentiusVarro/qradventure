@@ -6,6 +6,7 @@ import {
   type DesignLayoutLink,
 } from "@qr-adventure/engine";
 import { uniqueEntityId } from "./slugId";
+import { roomIdFromPassageNodeId, syncPassageHintsForFromRooms } from "./passageRoomHints";
 
 function cloneLayout(pkg: AdventurePackage): DesignLayout {
   const layout = pkg.design?.layout;
@@ -93,10 +94,11 @@ export function addPassageLink(
 
   const id = uniqueEntityId(pkg, `passage_${entityFrom}_${entityTo}`);
   const link: DesignLayoutLink = { id, from, to, kind: "passage" };
-  const next = withLayout(pkg, (layout) => ({
+  const withLink = withLayout(pkg, (layout) => ({
     ...layout,
     links: [...(layout.links ?? []), link],
   }));
+  const next = syncPassageHintsForFromRooms(withLink, [entityFrom]);
   return { pkg: next, linkId: id };
 }
 
@@ -121,10 +123,16 @@ export function patchPassageLink(
 }
 
 export function removePassageLink(pkg: AdventurePackage, linkId: string): AdventurePackage {
-  return withLayout(pkg, (layout) => {
+  const existing = getPassageLinkById(pkg, linkId);
+  const fromRoomId = existing ? roomIdFromPassageNodeId(existing.from) : null;
+  const withLink = withLayout(pkg, (layout) => {
     const links = (layout.links ?? []).filter(
       (link, index) => link.kind !== "passage" || passageLinkId(link, index) !== linkId,
     );
     return { ...layout, links: links.length > 0 ? links : undefined };
   });
+  if (!fromRoomId) {
+    return withLink;
+  }
+  return syncPassageHintsForFromRooms(withLink, [fromRoomId]);
 }

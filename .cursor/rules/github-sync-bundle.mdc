@@ -1,0 +1,13 @@
+---
+description: After creating a git commit, remind about sync bundle for two-computer GitHub workflow
+alwaysApply: true
+---
+
+When the user asks you to **commit** changes to git in this repo (work PC behind Zscaler):
+
+1. Create the commit as usual (do not push — push is blocked here).
+2. Ensure git hooks are installed once: `.\install\setup-git-hooks.ps1` (if `.git/hooks/post-commit` missing).
+3. After a successful commit, confirm the sync bundle was updated at `sync-out/qradventure-sync-latest.bundle` (post-commit hook runs export automatically). If hooks were not installed, run `.\install\export-github-sync-bundle.ps1`.
+4. Briefly remind: copy `sync-out` via GDrive to the home clone, then on home PC run `.\install\import-github-sync-bundle.ps1 -Latest` and `git push -u origin main`.
+
+Full steps: `install/SYNC-WORKFLOW.md`.

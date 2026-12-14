@@ -240,19 +240,21 @@ design:
 
 **Cél:** Opcionális „Térkép” nézet játék közben — **nem** helyettesíti a QR-t.
 
+**Állapot (2026-12-14):** fő funkció **kész** (toolbar térkép, ködbe burkolás, jelölők). Hátra: átjáró vonalak + offline `plans/` cache.
+
 ### Feladatok
 
-- [ ] **P1.1** Ha `design.floors` + layout van: Player menü **Map** (opcionális).
-- [ ] **P1.2** Aktuális szoba kiemelése (`current_room` ↔ `room:id` node).
-- [ ] **P1.3** Látogatott szobák halvány jelölése: **`visited_*` / kapcsolódó flag-ek** alapján, ahol a csomag definiál ilyet.
-- [ ] **P1.4** Passage vonalak read-only (ugyanaz a design.links).
-- [ ] **P1.5** Offline: floor képek ugyanaz az asset cache mint scene images (`adventureAssetCache` bővítés `plans/`).
+- [x] **P1.1** Ha `design.floors` + layout van: play toolbar **Map** (`GamePlay`, `view.player_map`; gomb tiltva, ha nincs térkép).
+- [x] **P1.2** Aktuális helyszín kiemelése — `current_room` + `is_current` marker, piros pin + címke (`PlayerMapPanel`, `PLAYER_MAP_CONFIG`).
+- [x] **P1.3** Felfedezett helyek — `world_state.discovered_rooms` (szoba QR után), irregular reveal körök (`playerMapReveal.ts`); **`muted`** marker, ha a szobában nincs már beolvasandó objektum QR (`scanned_objects`). *Megjegyzés:* nem kizárólag `visited_*` flag-ek, hanem dedikált mentés + scan állapot.
+- [ ] **P1.4** Passage vonalak read-only a canvasen (`design.layout.links`, `kind: passage`) — Studio élek megjelenítése nélkül játékban.
+- [ ] **P1.5** Offline: `plans/` floor képek ugyanaz az **IndexedDB asset cache**, mint a jelenetképek (`adventureAssetCache` / install flow bővítés). *Ma:* alaprajz a telepített csomag URL-jéről (`PlayerMapPanel`); offline csak ha a SW/cache már tartalmazza a fájlt.
 
 **Elfogadás**
 
-- Telepített kalandban offline is látszik az alaprajz + „hol vagy”.
+- Telepített kalandban offline is látszik az alaprajz + „hol vagy”. → **részben teljesül** (online / SW-cache után); P1.5 után teljes offline garantia.
 
-**Függőség:** D5 ajánlott; P1.1 minimálisan D0+d layout floor nélkül is műköhetnek.
+**Függőség:** D5; implementáció: `packages/engine/src/player-map.ts`, `player-map-config.ts`, `apps/web/src/components/PlayerMapPanel.tsx`, `playerMapGeometry.ts`.
 
 ---
 
@@ -289,7 +291,7 @@ D5 + P1 asset cache → P1 → P2
 | **M3** | D3 | + entitások a térképről |
 | **M4** | D4 | Passage + note |
 | **M5** | D5, D6 | Alaprajz szintek |
-| **M6** | P1 | Player map nézet |
+| **M6** | P1 | Player map nézet — **részben kész** (P1.4–P1.5 hátra) |
 | **M7** | P2 | Geo (ha kell) |
 
 ---
@@ -313,7 +315,21 @@ D5 + P1 asset cache → P1 → P2
 | World map (React Flow) | `apps/studio/src/components/WorldMapFlow.tsx`, `mapFlow.ts`, `sections/GraphSection.tsx` |
 | Új entitás űrlap | `apps/studio/src/sections/LocationsSection.tsx` (`slugId`) |
 | Package állapot | `apps/studio/src/projectContext.tsx` |
+| Player map (engine) | `packages/engine/src/player-map.ts`, `player-map-config.ts`, `player-map.test.ts` |
+| Player map (web) | `apps/web/src/components/PlayerMapPanel.tsx`, `playerMapGeometry.ts`, `playerMapReveal.ts` |
+| Player map színek (globális) | `packages/engine/src/player-map-config.ts` (re-export: `config/player-map.ts`) |
+| Player UI dokumentáció | `apps/web/UI_DESIGN.md` |
 
 ---
 
-*Utolsó frissítés: 2025-12-08 — **Epic D6 kész**. Következő: **Epic P1** (Player belső térkép).*
+## 8. Egyéb (nem Epic, de nyitott)
+
+| Tétel | Megjegyzés |
+|-------|------------|
+| **P2** | Geo térkép — változatlan, nincs implementálva. |
+| **Főmenü bevezető** | `menu.introTitle` / `menu.introText` placeholder szövegek (`locales/hu.ts`, `en.ts`). |
+| **GitHub push (munka PC)** | Zscaler blokkolja `git-receive-pack`; szinkron: `install/SYNC-WORKFLOW.md`, `sync-out/*.bundle`. |
+
+---
+
+*Utolsó frissítés: 2026-12-14 — **D0–D6 kész**, **P1 nagy része kész** (P1.4 passage vonalak, P1.5 offline plans cache). Következő javasolt: **P1.4** vagy **P1.5**, majd **P2** ha kell geo.*

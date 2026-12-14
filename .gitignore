@@ -8,3 +8,6 @@ install/setup-machine.log
 # Portable Node redistributable (run install/fetch-node-redist.ps1 before shipping offline ZIP)
 install/redist/win-x64/
 install/redist/win-arm64/
+
+# Git sync bundles (generated after commit on work PC)
+sync-out/*.bundle
