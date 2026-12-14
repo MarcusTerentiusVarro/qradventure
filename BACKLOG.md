@@ -327,7 +327,8 @@ D5 + P1 asset cache → P1 → P2
 | Tétel | Megjegyzés |
 |-------|------------|
 | **P2** | Geo réteg — **kész** (GPS játékos hely később). |
-| **Főmenü bevezető** | `menu.introTitle` / `menu.introText` placeholder szövegek (`locales/hu.ts`, `en.ts`). |
+| **Főmenü bevezető** | Rövid MTT szöveg kész (`locales/hu.ts`, `en.ts`); finomhangolás igény szerint. |
+| **KOMT geo** | Szoba `geo` a `komt.yaml` layoutban (0.1.7); igazi épület-koordinátákra cserélhető Studio-ban. |
 | **GitHub push (munka PC)** | Zscaler blokkolja `git-receive-pack`; szinkron: `install/SYNC-WORKFLOW.md`, `sync-out/*.bundle`. |
 
 ---

@@ -1,7 +1,7 @@
 adventure:
   id: komt
   title: KÖMT
-  version: 0.1.6
+  version: 0.1.7
   author: ""
   description: Hamarosan kezdődik a műhelysáv. A tegnapi karaoke után nagyon lestrapáltnak érzed magad, esélyed sincs, hogy kávé nélkül képes leszel végigülni két és fél óra szaru faragást.
   entry_room: aula
@@ -388,10 +388,17 @@ design:
       room:aula:
         x: 0.5
         y: 0.5
+        floor: default
+        geo:
+          lat: 46.8675
+          lng: 20.1552
       room:raktar:
         x: 0.3408333333333333
         y: 0.4568359375
         floor: default
+        geo:
+          lat: 46.867552
+          lng: 20.154914
       object:doboz:
         x: 0.33875
         y: 0.3762109375
@@ -420,14 +427,23 @@ design:
         x: 0.043333333333333335
         y: 0.5718359375
         floor: default
+        geo:
+          lat: 46.867485
+          lng: 20.154277
       room:muhely:
         x: 0.29833333333333334
         y: 0.5793359375
         floor: default
+        geo:
+          lat: 46.867465
+          lng: 20.154824
       room:tornaterem:
         x: 0.869670542635659
         y: 0.5660882994186046
         floor: default
+        geo:
+          lat: 46.867481
+          lng: 20.155866
       object:larpsafe_kard:
         x: 0.9225532945736432
         y: 0.6194767441860465
@@ -439,6 +455,9 @@ design:
         x: 0.611653994682078
         y: 0.7199494587452242
         floor: default
+        geo:
+          lat: 46.867236
+          lng: 20.155422
       item:muzliszelet:
         x: 0.6311603391164714
         y: 0.7211281713655551

@@ -16,7 +16,7 @@ export function CatalogPicker({ onSelect, onBack }: CatalogPickerProps) {
   const ui = useUi();
 
   return (
-    <div className="app install-app">
+    <div className="app install-app menu-screen-app">
       <main className="main install-main">
         <section className="panel client-settings-panel">
           <LanguageSelector />

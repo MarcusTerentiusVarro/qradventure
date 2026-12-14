@@ -9,7 +9,7 @@ import {
   type GameView,
   type ValidationIssue,
 } from "@qr-adventure/engine";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { isKnownCatalogAdventure, resolveInstallOfferId } from "./adventureCatalog";
 import { CatalogPicker } from "./CatalogPicker";
 import { GamePlay } from "./GamePlay";
@@ -29,6 +29,7 @@ import { clearSave, getSavePresence, loadSaveForPackage, writeSave } from "./sav
 import { ClientDeveloperModeProvider } from "./clientDeveloperMode";
 import { ClientUiSettingsProvider, useClientUiSettings, useUi } from "./clientUiSettings";
 import { getUi } from "./uiStrings";
+import { ClientErrorBoundary } from "./components/ClientErrorBoundary";
 import { LanguageSelector } from "./components/LanguageSelector";
 import "./app.css";
 
@@ -154,7 +155,10 @@ function AppRoot() {
         adventures={menuAdventures}
         onPlay={(id) => void openAdventure(id)}
         onDelete={(id) => void handleDeleteAdventure(id)}
-        onInstallNew={() => setScreen("catalog")}
+        onInstallNew={() => {
+          setInstallOfferId(null);
+          setScreen("catalog");
+        }}
         onResetCurrent={handleResetCurrentAdventure}
         canResetCurrent={canReset}
         continueAdventure={continueAdventure}
@@ -409,11 +413,26 @@ function AppRoot() {
   return renderMenu();
 }
 
+function AppErrorShell({ children }: { children: ReactNode }) {
+  const ui = useUi();
+  return (
+    <ClientErrorBoundary
+      title={ui.app.uiErrorTitle}
+      message={ui.app.uiErrorMessage}
+      reloadLabel={ui.app.uiErrorReload}
+    >
+      {children}
+    </ClientErrorBoundary>
+  );
+}
+
 export default function App() {
   return (
     <ClientUiSettingsProvider>
       <ClientDeveloperModeProvider>
-        <AppRoot />
+        <AppErrorShell>
+          <AppRoot />
+        </AppErrorShell>
       </ClientDeveloperModeProvider>
     </ClientUiSettingsProvider>
   );

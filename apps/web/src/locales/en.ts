@@ -26,7 +26,7 @@ const ui: UiStrings = {
     title: "Main menu",
     introTitle: "QR Adventure for MTT",
     introText:
-      "Install a new adventure from the server catalog, or continue one already on this device.",
+      "On-site QR codes drive the story. Install a new package from the server list (e.g. KÖMT), or open an adventure already on this device.",
     settingsSection: "Settings",
     adventuresSection: "Adventures",
     subtitle: "Open adventures saved on this device and pick up where you left off.",
@@ -98,6 +98,10 @@ const ui: UiStrings = {
     versionMismatch: (installed: string, pkg: string) =>
       `Install record version is ${installed}, stored package is ${pkg}. Reinstall from the menu.`,
     clearSaveConfirm: "Delete saved progress for this adventure?",
+    uiErrorTitle: "Something went wrong",
+    uiErrorMessage:
+      "The screen could not load. Restart the dev server or hard-refresh the page (Ctrl+Shift+R) if an older build was still running.",
+    uiErrorReload: "Reload page",
   },
 
   play: {

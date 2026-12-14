@@ -24,7 +24,7 @@ const ui = {
     title: "Főmenü",
     introTitle: "QR kaland az MTT számára",
     introText:
-      "Telepítsen új kalandot a szerver kínálatából, vagy folytassa a készülékén már letöltött kalandot.",
+      "Helyszíni QR-kódokkal játszható kaland: telepítsen új csomagot a szerver listájából (pl. KÖMT), vagy nyissa meg a készülékén már letöltött kalandot.",
     settingsSection: "Beállítások",
     adventuresSection: "Kalandok",
     subtitle: "Itt nyithatja meg a készülékére letöltött kalandokat, és folytathatja, ahol abbahagyta.",
@@ -97,6 +97,10 @@ const ui = {
     versionMismatch: (installed: string, pkg: string) =>
       `A telepítési rekord verziója ${installed}, a tárolt csomagé ${pkg}. Telepítse újra a menüből.`,
     clearSaveConfirm: "Törli a kaland mentett előrehaladását?",
+    uiErrorTitle: "Az alkalmazás összeomlott",
+    uiErrorMessage:
+      "A képernyő nem tudott betöltődni. Indítsa újra a dev szervert vagy frissítse erősen az oldalt (Ctrl+Shift+R), ha régi verzió futott a háttérben.",
+    uiErrorReload: "Oldal újratöltése",
   },
 
   play: {
