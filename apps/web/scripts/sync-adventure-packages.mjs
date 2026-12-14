@@ -63,10 +63,6 @@ function resolveSourceYaml(srcDir, folderName) {
   return null;
 }
 
-function defaultInstallCode(adventureId) {
-  return `${adventureId.replace(/_/g, "-").toUpperCase()}-INSTALL`;
-}
-
 function readAdventureDoc(yamlPath) {
   return YAML.parse(readFileSync(yamlPath, "utf8"));
 }
@@ -150,7 +146,7 @@ for (const name of readdirSync(adventuresDir).sort()) {
   catalogEntries[meta.id] = {
     folder: name,
     label: patch.label ?? (meta.title || meta.id),
-    installCode: patch.installCode ?? defaultInstallCode(meta.id),
+    ...(patch.installCode ? { installCode: patch.installCode } : {}),
     title: meta.title || meta.id,
     language: meta.language || undefined,
     roomCount: meta.roomCount,

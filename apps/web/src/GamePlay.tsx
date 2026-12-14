@@ -6,13 +6,12 @@ import {
   type GameView,
 } from "@qr-adventure/engine";
 import { useAdventureSceneImage } from "./useAdventureSceneImage";
-import { resolveInstallCodeToAdventureId } from "./adventureCatalog";
 import { normalizeQrPayload } from "./qrPayload";
 import type { QrScanOutcome } from "./QrScanner";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { PlayGameMenuModal } from "./components/PlayGameMenuModal";
 import { PlayerHelpModal } from "./components/PlayerHelpModal";
-import { PlayerMapPanel } from "./components/PlayerMapPanel";
+import { PlayerMapModal } from "./components/PlayerMapModal";
 import {
   IconStatDamage,
   IconStatHp,
@@ -118,10 +117,9 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
       const payload = normalizeQrPayload(pkg, raw);
       const resolved = resolveQrPayload(pkg, payload);
       if (resolved?.type === "adventure") {
-        const installId = resolveInstallCodeToAdventureId(payload.trim());
         return {
           accept: false,
-          message: installId ? ui.play.alreadyInstalled : ui.play.unknownInstallCode,
+          message: ui.play.adventureQrUseApp,
         };
       }
       const result = runtime.handleQrPayload(payload);
@@ -396,22 +394,11 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
       </footer>
 
       {mapOpen && view.player_map ? (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={ui.play.mapTitle}>
-          <div className="modal modal-wide">
-            <header className="modal-header">
-              <h2>{ui.play.mapTitle}</h2>
-              <button type="button" className="btn ghost" onClick={() => setMapOpen(false)}>
-                {ui.play.close}
-              </button>
-            </header>
-            <p className="player-map-lead">{ui.play.mapLead}</p>
-            <PlayerMapPanel
-              adventureId={adventureId}
-              map={view.player_map}
-              floorLabel={ui.play.mapFloor}
-            />
-          </div>
-        </div>
+        <PlayerMapModal
+          adventureId={adventureId}
+          map={view.player_map}
+          onClose={() => setMapOpen(false)}
+        />
       ) : null}
 
       {inventoryOpen ? (

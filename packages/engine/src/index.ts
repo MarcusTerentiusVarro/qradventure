@@ -47,6 +47,7 @@ export {
   buildPlayerMapView,
   normalizeDiscoveredRooms,
   normalizeScannedObjects,
+  packageHasRoomGeo,
   playerMapAvailable,
   recordMapDiscovery,
   recordObjectScan,
@@ -58,6 +59,8 @@ export type {
   PlayerMapFloorView,
   PlayerMapMarkerRole,
   PlayerMapMarkerView,
+  PlayerMapGeoMarkerView,
+  PlayerMapPassageView,
   PlayerMapView,
 } from "./types.js";
 export {

@@ -73,6 +73,28 @@ export function freezeLiveMapLayout(
   return next;
 }
 
+export function setDesignNodeGeo(
+  pkg: AdventurePackage,
+  nodeId: string,
+  geo: DesignLayoutNode["geo"] | undefined,
+): AdventurePackage {
+  const key = nodeId.trim();
+  const prev = getDesignLayoutNode(pkg, key);
+  if (!prev) {
+    return pkg;
+  }
+  const node: DesignLayoutNode = { ...prev };
+  if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
+    node.geo = { lat: geo.lat, lng: geo.lng };
+  } else {
+    delete node.geo;
+  }
+  return withLayout(pkg, (layout) => ({
+    ...layout,
+    nodes: { ...(layout.nodes ?? {}), [key]: node },
+  }));
+}
+
 export function patchDesignNode(
   pkg: AdventurePackage,
   nodeId: string,

@@ -24,9 +24,9 @@ const ui: UiStrings = {
 
   menu: {
     title: "Main menu",
-    introTitle: "QR adventure for MTT",
+    introTitle: "QR Adventure for MTT",
     introText:
-      "Short introduction text will go here — for example what this app is and how to start an adventure.",
+      "Install a new adventure from the server catalog, or continue one already on this device.",
     settingsSection: "Settings",
     adventuresSection: "Adventures",
     subtitle: "Open adventures saved on this device and pick up where you left off.",
@@ -52,7 +52,7 @@ const ui: UiStrings = {
 
   catalog: {
     title: "Install adventure",
-    hintLead: "Choose a package to download. Install QR text:",
+    hintLead: "Adventures are hosted in this app. Pick one to download to your device.",
     back: "Back to menu",
   },
 
@@ -109,6 +109,13 @@ const ui: UiStrings = {
     mapTitle: "Map",
     mapLead:
       "The floor plan appears in circles around locations you have scanned. The marker is your last location QR, not GPS.",
+    mapLayerTabs: "Map type",
+    mapTabFloor: "Floor plan",
+    mapTabGeo: "Real map",
+    geoMapEmpty:
+      "Discover locations by scanning room QR codes. Places with author-set coordinates appear here.",
+    geoPrivacyNotice:
+      "This map shows fixed coordinates from the adventure design, not your device GPS. Map tiles load from the network (OpenStreetMap).",
     mapYouAreHere: "you are here",
     mapFloor: (title: string) => `Floor: ${title}`,
     mapUnavailable: "This adventure has no player map.",
@@ -123,7 +130,7 @@ const ui: UiStrings = {
     readyBodyPlayer: "Scan a location or object QR code to continue the adventure.",
     readyBodyDev:
       "Scan a location or object QR, or use simulated scan. " +
-      "On a new device, BT-INSTALL (or POC-INSTALL) is needed to install.",
+      "On a new device, open the app home page and install an adventure from the catalog.",
     encounterHint:
       "You can scan another QR to slip away, or scan this location again later " +
       "to see whether the foe has left.",
@@ -135,9 +142,8 @@ const ui: UiStrings = {
     carriedItems: "Items you carry",
     modifierDamage: (n: number) => `+${n} damage`,
     modifierHp: (n: number) => `+${n} HP`,
-    alreadyInstalled:
-      "This adventure is already installed. Use location and object QR codes to play.",
-    unknownInstallCode: "Unknown install QR code.",
+    adventureQrUseApp:
+      "That code is for installing adventures in the app menu, not during play. Open the app home page and use Install a new adventure.",
     devOnly: "Dev",
     validationTitle: "Package check",
     validationPassed: (n: number) => `Passed (${n} note${n === 1 ? "" : "s"})`,
@@ -188,10 +194,10 @@ const guide = {
     {
       title: "Getting started",
       paragraphs: [
-        "Tap Install a new adventure and pick one from the list.",
+        "An organiser may give you an entry QR that opens this app in the browser.",
+        "Tap Install a new adventure and pick one from the server catalog.",
         "Read the summary, confirm you understand it, then tap Continue to download.",
-        "Then use Start adventure or Continue adventure from the menu.",
-        "The organiser provides an install QR code, usually for the first download only. If you are already playing, you can ignore this.",
+        "Then use Open or Continue adventure from the menu.",
       ],
     },
     {
@@ -205,6 +211,7 @@ const guide = {
       paragraphs: [
         "The Map button shows the floor plan around places you have already discovered.",
         "The red marker is the last location you scanned. A lighter marker means there are no unscanned object QR codes left in that room.",
+        "Some adventures also offer a Real map tab with OpenStreetMap when the author set coordinates for locations.",
       ],
     },
     {

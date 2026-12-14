@@ -1,9 +1,16 @@
-import { DESIGN_CANVAS_HEIGHT, DESIGN_CANVAS_WIDTH, getDesignLayoutNode } from "./design.js";
+import {
+  DESIGN_CANVAS_HEIGHT,
+  DESIGN_CANVAS_WIDTH,
+  getDesignLayoutNode,
+  parseDesignNodeId,
+} from "./design.js";
 import { PLAYER_MAP_CONFIG } from "./player-map-config.js";
 import type {
   AdventurePackage,
   DesignFloor,
   PlayerMapMarkerRole,
+  PlayerMapGeoMarkerView,
+  PlayerMapPassageView,
   PlayerMapView,
   StateStore,
 } from "./types.js";
@@ -68,9 +75,11 @@ export function normalizeDiscoveredRooms(state: StateStore): string[] {
 function objectIdsWithQr(pkg: AdventurePackage): Set<string> {
   const ids = new Set<string>();
   for (const mapping of pkg.qr_mappings) {
-    if (mapping.target.type === "object") {
-      ids.add(mapping.target.id);
+    const target = mapping.target;
+    if (typeof target === "string" || target.type !== "object") {
+      continue;
     }
+    ids.add(target.id);
   }
   return ids;
 }
@@ -148,6 +157,23 @@ export function recordMapDiscovery(state: StateStore, roomId: string): StateStor
   };
 }
 
+export function packageHasRoomGeo(pkg: AdventurePackage): boolean {
+  const nodes = pkg.design?.layout?.nodes;
+  if (!nodes) {
+    return false;
+  }
+  for (const [nodeId, node] of Object.entries(nodes)) {
+    if (!nodeId.startsWith("room:") || !node?.geo) {
+      continue;
+    }
+    const { lat, lng } = node.geo;
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function playerMapAvailable(pkg: AdventurePackage): boolean {
   const floors = pkg.design?.floors;
   const nodes = pkg.design?.layout?.nodes;
@@ -170,6 +196,93 @@ function activeFloorId(pkg: AdventurePackage, state: StateStore): string {
     }
   }
   return floors[0]!.id;
+}
+
+function roomMarkerPosition(
+  pkg: AdventurePackage,
+  roomId: string,
+  floorId: string,
+  floorWidth: number,
+  floorHeight: number,
+): { x: number; y: number } | null {
+  const layout = getDesignLayoutNode(pkg, `room:${roomId}`);
+  if (!layout) {
+    return null;
+  }
+  if (layoutFloorId(pkg, layout.floor) !== floorId) {
+    return null;
+  }
+  return { x: layout.x * floorWidth, y: layout.y * floorHeight };
+}
+
+function buildPassageViews(
+  pkg: AdventurePackage,
+  floorId: string,
+  floorWidth: number,
+  floorHeight: number,
+  discovered: Set<string>,
+): PlayerMapPassageView[] {
+  const links = pkg.design?.layout?.links ?? [];
+  const passages: PlayerMapPassageView[] = [];
+  for (const link of links) {
+    if (link.kind !== "passage") {
+      continue;
+    }
+    const fromRoom = parseDesignNodeId(link.from);
+    const toRoom = parseDesignNodeId(link.to);
+    if (!fromRoom || fromRoom.kind !== "room" || !toRoom || toRoom.kind !== "room") {
+      continue;
+    }
+    if (!discovered.has(fromRoom.entityId) || !discovered.has(toRoom.entityId)) {
+      continue;
+    }
+    const from = roomMarkerPosition(pkg, fromRoom.entityId, floorId, floorWidth, floorHeight);
+    const to = roomMarkerPosition(pkg, toRoom.entityId, floorId, floorWidth, floorHeight);
+    if (!from || !to) {
+      continue;
+    }
+    passages.push({
+      from_x: from.x,
+      from_y: from.y,
+      to_x: to.x,
+      to_y: to.y,
+      label: link.label?.trim() || undefined,
+    });
+  }
+  return passages;
+}
+
+function buildGeoMarkers(pkg: AdventurePackage, state: StateStore): PlayerMapGeoMarkerView[] {
+  if (!packageHasRoomGeo(pkg)) {
+    return [];
+  }
+  const discovered = new Set(normalizeDiscoveredRooms(state));
+  const currentRoom = state.player_state.current_room;
+  return pkg.rooms.flatMap((room) => {
+    if (!discovered.has(room.id)) {
+      return [];
+    }
+    const layout = getDesignLayoutNode(pkg, `room:${room.id}`);
+    if (!layout?.geo) {
+      return [];
+    }
+    const { lat, lng } = layout.geo;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return [];
+    }
+    return [
+      {
+        room_id: room.id,
+        title: room.title,
+        lat,
+        lng,
+        discovered: true,
+        is_current: currentRoom === room.id,
+        muted: !roomHasPendingObjectQr(pkg, state, room.id),
+        role: markerRole(pkg, room.id),
+      },
+    ];
+  });
 }
 
 export function buildPlayerMapView(pkg: AdventurePackage, state: StateStore): PlayerMapView | null {
@@ -209,6 +322,9 @@ export function buildPlayerMapView(pkg: AdventurePackage, state: StateStore): Pl
     reveal_radius_px: PLAYER_MAP_CONFIG.reveal_radius_px,
     fog_color: PLAYER_MAP_CONFIG.hidden_background,
     active_floor_id: floorId,
+    passages: buildPassageViews(pkg, floorId, width, height, discovered),
+    geo_available: packageHasRoomGeo(pkg),
+    geo_markers: buildGeoMarkers(pkg, state),
     floors: (pkg.design?.floors ?? []).map((f) => {
       const size = floorCanvasSize(f);
       return {

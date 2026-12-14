@@ -222,8 +222,8 @@ export class GameRuntime {
     if (target.type === "adventure") {
       this.statusMessage = playerCopy(
         this.pkg,
-        "Use the adventure install flow for this QR code.",
-        "Ehhez a QR-kódhoz a kaland telepítő folyamat kell.",
+        "Open the app home page to install adventures — this code is not used during play.",
+        "A kaland telepítéséhez az alkalmazás kezdőlapja kell — játék közben ez a kód nem használható.",
       );
       return { ok: false, reason: this.statusMessage, view: this.buildView() };
     }

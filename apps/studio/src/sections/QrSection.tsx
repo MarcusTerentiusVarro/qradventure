@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { QrMapping, QrMappingTarget } from "@qr-adventure/engine";
 import { Field } from "../components/Field";
-import { collectQrTagsFromPackage, downloadQrZip } from "../qrExport";
+import { PlayerAppEntryQrPanel } from "../components/PlayerAppEntryQrPanel";
+import { collectGameplayQrTagsFromPackage, downloadQrZip } from "../qrExport";
 import { useProject } from "../projectContext";
 import { QR_TARGET_TYPES } from "../studioSchema";
 
@@ -71,7 +72,7 @@ export function QrSection() {
     }
   };
 
-  const qrTags = collectQrTagsFromPackage(pkg.qr_mappings);
+  const qrTags = collectGameplayQrTagsFromPackage(pkg.qr_mappings);
 
   const handleQrZip = async () => {
     setQrError(null);
@@ -103,9 +104,9 @@ export function QrSection() {
           </button>
         </div>
       </div>
+      <PlayerAppEntryQrPanel />
       <p className="studio-lead">
-        Each tag is the plain text players scan. Targets can be the adventure install, a location,
-        object, or monster (combat).
+        Adventure QR tags below are scanned during play (location, object, or monster) only.
       </p>
       {qrError ? <p className="error-text">{qrError}</p> : null}
       {qrTags.length === 0 ? (

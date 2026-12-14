@@ -750,6 +750,31 @@ body {
   /* Width/height set in JS to match bitmap — avoid CSS stretch */
 }
 
+.player-map-layer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.65rem;
+}
+
+.player-geo-map-container {
+  width: 100%;
+  height: min(52vh, 380px);
+  border: 2px solid var(--border-soft);
+  border-radius: 4px;
+  z-index: 0;
+}
+
+.player-geo-privacy {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.player-geo-map-empty {
+  padding: 0.5rem 0 0.25rem;
+}
+
 .player-map-error {
   margin: 0.35rem 0 0;
   font-size: 0.85rem;

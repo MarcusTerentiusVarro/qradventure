@@ -22,9 +22,9 @@ const ui = {
 
   menu: {
     title: "Főmenü",
-    introTitle: "QR kaland for MTT",
+    introTitle: "QR kaland az MTT számára",
     introText:
-      "Itt rövid bevezető szöveg jelenik meg — például hogy mi ez az alkalmazás, és hogyan indul egy kaland.",
+      "Telepítsen új kalandot a szerver kínálatából, vagy folytassa a készülékén már letöltött kalandot.",
     settingsSection: "Beállítások",
     adventuresSection: "Kalandok",
     subtitle: "Itt nyithatja meg a készülékére letöltött kalandokat, és folytathatja, ahol abbahagyta.",
@@ -50,7 +50,7 @@ const ui = {
 
   catalog: {
     title: "Kaland telepítése",
-    hintLead: "Válasszon csomagot a letöltéshez. Telepítő QR szöveg:",
+    hintLead: "A kalandok az alkalmazásban érhetők el. Válasszon egyet a készülékre való letöltéshez.",
     back: "Vissza a menübe",
   },
 
@@ -108,6 +108,13 @@ const ui = {
     mapTitle: "Térkép",
     mapLead:
       "A beolvasott helyszínek körül látható a tervrajz. A jelölő az utoljára beolvasott helyszín QR-t jelzi, nem GPS-t.",
+    mapLayerTabs: "Térkép típusa",
+    mapTabFloor: "Alaprajz",
+    mapTabGeo: "Valós térkép",
+    geoMapEmpty:
+      "A helyszínek a szoba QR beolvasásával válnak láthatóvá. A szerző által megadott koordinátájú helyek jelennek meg itt.",
+    geoPrivacyNotice:
+      "A térkép a kaland dizájnjában rögzített pontokat mutatja, nem a készülék GPS-ét. A csempék internetről töltődnek (OpenStreetMap).",
     mapYouAreHere: "itt vagy",
     mapFloor: (title: string) => `Emelet: ${title}`,
     mapUnavailable: "Ehhez a kalandhoz nincs játékostérkép.",
@@ -123,7 +130,7 @@ const ui = {
       "Scaneljen be egy helyszín vagy tárgy QR-kódot a kaland folytatásához.",
     readyBodyDev:
       "Scaneljen be egy helyszín vagy tárgy QR-kódot, vagy használja a szkennelés szimulálását. " +
-      "Új készüléken a telepítéshez a BT-INSTALL (vagy POC-INSTALL) kód szükséges.",
+      "Új készüléken nyissa meg az alkalmazás kezdőlapját, és telepítsen egy kalandot a katalógusból.",
     encounterHint:
       "Másik QR-kóddal elillanhat, vagy később újra beolvashatja ezt a helyszínt, " +
       "hogy lássa, elment-e az ellenfél.",
@@ -135,9 +142,8 @@ const ui = {
     carriedItems: "Nálad lévő tárgyak",
     modifierDamage: (n: number) => `+${n} sebzés`,
     modifierHp: (n: number) => `+${n} ÉP`,
-    alreadyInstalled:
-      "Ez a kaland már telepítve van. A játékhoz helyszín- és tárgy QR-kódokat használjon.",
-    unknownInstallCode: "Ismeretlen telepítő QR-kód.",
+    adventureQrUseApp:
+      "Ez a kód a kaland telepítéséhez az alkalmazás menüjében kell, nem játék közben. Nyissa meg a kezdőlapot, és válassza az Új kaland telepítése menüpontot.",
     devOnly: "Fejlesztőnek",
     validationTitle: "Csomag ellenőrzés",
     validationPassed: (n: number) => `Sikeres (${n} megjegyzés)`,
@@ -190,10 +196,10 @@ const guide = {
     {
       title: "Első indítás",
       paragraphs: [
-        "Válaszd az Új kaland telepítése menüpontot, majd a listából a kívánt kalandot.",
+        "A szervező megadhat egy belépési QR-kódot, amely ezt az alkalmazást nyitja meg a böngészőben.",
+        "Az Új kaland telepítése menüpontnál a szerver kínálatából választhatsz.",
         "Olvasd el az összefoglalót, jelöld, hogy megértetted, majd nyomj Folytatást a letöltéshez.",
-        "Ezután a Kaland indítása vagy Kaland folytatása gombbal lépj be.",
-        "A telepítő QR-kódot a szervező adja meg; általában az első letöltéskor kell. Ha már játszol, ezzel nem kell foglalkoznod.",
+        "Ezután a Megnyitás vagy Kaland folytatása gombbal lépj be.",
       ],
     },
     {
@@ -207,6 +213,7 @@ const guide = {
       paragraphs: [
         "A Térkép gomb a már felfedezett helyszínek körül mutatja az alaprajzot.",
         "A piros jelölő az utoljára beolvasott helyszínedet jelzi. Világosabb jelölő azt jelenti, hogy az adott helyen nincs több felderítetlen tárgy-QR.",
+        "Egyes kalandoknál Valós térkép fül is elérhető (OpenStreetMap), ha a szerző koordinátákat adott meg a helyszínekhez.",
       ],
     },
     {

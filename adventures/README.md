@@ -11,4 +11,4 @@ Each subfolder is one installable adventure for the player client.
 5. While `npm run dev` is running, saving YAML under `adventures/` auto-syncs to the client (`public/adventures/`). Otherwise run `npm run sync-adventures` from the repo root once before install.
 6. **`adventure.id` in YAML must stay stable** — it must match the catalog entry (changing it back to `my_adventure` breaks `komt` install). After edits, delete the adventure on the phone and install again (or bump `adventure.version` so you can spot updates).
 
-Optional: edit `apps/web/adventure-catalog.overrides.json` to customize picker labels, install QR codes (e.g. `BT-INSTALL`), or the default adventure.
+Optional: edit `apps/web/adventure-catalog.overrides.json` to customize picker labels or the default adventure. Players open the app via the **launch QR** on the player menu (your deployed URL); adventures are chosen from the in-app catalog.

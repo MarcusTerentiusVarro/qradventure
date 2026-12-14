@@ -1,5 +1,13 @@
+import type { QrMapping, QrMappingTarget } from "@qr-adventure/engine";
 import QRCode from "./vendor/qrcode-bundle.mjs";
 import { createZipArchive } from "./zipStore.js";
+
+function parseTarget(target: QrMapping["target"]): QrMappingTarget {
+  if (typeof target === "string") {
+    return { type: "room", id: target };
+  }
+  return target;
+}
 
 export interface QrTagEntry {
   /** Plain-text QR payload (scan value). */
@@ -85,6 +93,12 @@ function wrapLabelLines(
   return lines.length > 0 ? lines : [text];
 }
 
+/** In-play QR codes only (rooms, objects, monsters) — not legacy adventure install tags. */
+export function collectGameplayQrTagsFromPackage(mappings: QrMapping[]): QrTagEntry[] {
+  const gameplay = mappings.filter((m) => parseTarget(m.target).type !== "adventure");
+  return collectQrTagsFromPackage(gameplay);
+}
+
 export function collectQrTagsFromPackage(
   codes: { code?: string }[],
 ): QrTagEntry[] {
@@ -118,6 +132,21 @@ export async function buildQrZip(entries: QrTagEntry[]): Promise<Blob> {
 
   const zipBytes = createZipArchive(files);
   return new Blob([zipBytes], { type: "application/zip" });
+}
+
+export async function downloadLabeledQrPng(
+  payload: string,
+  tag: string,
+  fileBaseName: string,
+): Promise<void> {
+  const png = await renderLabeledQrPng(payload, tag);
+  const blob = new Blob([png], { type: "image/png" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${qrTagFileName(fileBaseName)}.png`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 export async function downloadQrZip(

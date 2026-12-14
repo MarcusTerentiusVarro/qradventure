@@ -327,12 +327,37 @@ export interface PlayerMapFloorView {
   height: number;
 }
 
+/** Read-only passage segment on the active floor (floor pixel coords). */
+export interface PlayerMapPassageView {
+  from_x: number;
+  from_y: number;
+  to_x: number;
+  to_y: number;
+  label?: string;
+}
+
+/** Real-world marker when a room has design.layout geo (optional P2). */
+export interface PlayerMapGeoMarkerView {
+  room_id: string;
+  title: string;
+  lat: number;
+  lng: number;
+  discovered: boolean;
+  is_current: boolean;
+  muted: boolean;
+  role: PlayerMapMarkerRole;
+}
+
 export interface PlayerMapView {
   reveal_radius_px: number;
   fog_color: string;
   active_floor_id: string;
   floors: PlayerMapFloorView[];
   markers: PlayerMapMarkerView[];
+  passages: PlayerMapPassageView[];
+  /** True when any room node in design has geo lat/lng (player may switch to real map). */
+  geo_available: boolean;
+  geo_markers: PlayerMapGeoMarkerView[];
 }
 
 export interface GameView {

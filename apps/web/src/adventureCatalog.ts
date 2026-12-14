@@ -4,7 +4,7 @@ import generated from "./adventureCatalog.generated.json";
 export type AdventureCatalogMeta = {
   /** Folder under public/adventures/ (may differ from adventure id). */
   folder: string;
-  /** Plain-text install QR code → adventure id */
+  /** @deprecated Legacy text install codes; catalog + app URL QR is preferred. */
   installCode?: string;
   /** Short label on the install picker */
   label: string;

@@ -3,8 +3,7 @@
   "entries": {
     "black_tower": {
       "folder": "black_tower",
-      "label": "A fekete torony (bemutató)",
-      "installCode": "BT-INSTALL",
+      "label": "A fekete torony",
       "title": "A fekete torony",
       "language": "hu",
       "roomCount": 5,
@@ -13,8 +12,7 @@
     },
     "komt": {
       "folder": "komt",
-      "label": "KOMT",
-      "installCode": "KOMT-INSTALL",
+      "label": "KÖMT",
       "title": "KÖMT",
       "language": "hu",
       "roomCount": 6,
@@ -23,8 +21,7 @@
     },
     "poc_gate": {
       "folder": "poc",
-      "label": "Zárt kapu (POC, angol)",
-      "installCode": "POC-INSTALL",
+      "label": "The Locked Gate",
       "title": "The Locked Gate",
       "language": "en",
       "roomCount": 4,

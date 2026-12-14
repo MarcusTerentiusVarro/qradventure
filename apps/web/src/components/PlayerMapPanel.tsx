@@ -198,6 +198,34 @@ function drawRoleBadge(
   ctx.restore();
 }
 
+function drawPassageLines(
+  ctx: CanvasRenderingContext2D,
+  passages: PlayerMapView["passages"],
+  floorW: number,
+  floorH: number,
+  layout: ReturnType<typeof floorPlanContainRect>,
+  scale: number,
+): void {
+  if (passages.length === 0) {
+    return;
+  }
+  const cfg = PLAYER_MAP_CONFIG.passage;
+  ctx.save();
+  ctx.strokeStyle = cfg.stroke;
+  ctx.lineWidth = Math.max(1.25, cfg.line_width * scale);
+  ctx.setLineDash(cfg.dash.map((segment) => segment * scale));
+  ctx.lineCap = "round";
+  for (const link of passages) {
+    const from = floorToScreen(link.from_x, link.from_y, floorW, floorH, layout);
+    const to = floorToScreen(link.to_x, link.to_y, floorW, floorH, layout);
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function PlayerMapPanel({ adventureId, map, floorLabel }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -297,6 +325,7 @@ export function PlayerMapPanel({ adventureId, map, floorLabel }: Props) {
         floorCtx.fillStyle = "#faf4e6";
         floorCtx.fillRect(layout.x, layout.y, layout.width, layout.height);
       }
+      drawPassageLines(floorCtx, map.passages, floorW, floorH, layout, scale);
 
       ctx.save();
       ctx.drawImage(floorLayer, 0, 0, cssW, cssH);

@@ -36,11 +36,6 @@ export function createBlankAdventure(): AdventurePackage {
     conditions: [],
     qr_mappings: [
       {
-        id: "install_qr",
-        code: "ADV-INSTALL",
-        target: { type: "adventure", id: "my_adventure" },
-      },
-      {
         id: "start_qr",
         code: "ADV-START",
         target: { type: "room", id: "start" },

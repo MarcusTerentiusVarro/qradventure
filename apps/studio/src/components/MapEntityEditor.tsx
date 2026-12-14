@@ -1,4 +1,5 @@
-import type { AdventurePackage } from "@qr-adventure/engine";
+import { getDesignLayoutNode, type AdventurePackage } from "@qr-adventure/engine";
+import { setDesignNodeGeo } from "../designPatch";
 import { Field } from "./Field";
 import { StudioTextarea } from "./StudioTextarea";
 import { parseMapNodeId, sectionForMapNode } from "../mapNavigate";
@@ -210,6 +211,60 @@ export function MapEntityEditor({
             commit={kind === "item" ? "optional" : "required"}
             placeholder="Shown to players when they interact"
           />
+        </Field>
+      ) : null}
+      {kind === "room" ? (
+        <Field
+          label="Geo (optional)"
+          hint="WGS84 latitude / longitude for the player real-world map layer"
+        >
+          <div className="map-entity-panel-stats">
+            <input
+              className="studio-input mono"
+              type="number"
+              step="any"
+              placeholder="Latitude"
+              value={getDesignLayoutNode(pkg, nodeId)?.geo?.lat ?? ""}
+              onChange={(e) => {
+                const lat = e.target.value === "" ? Number.NaN : Number(e.target.value);
+                const prev = getDesignLayoutNode(pkg, nodeId)?.geo;
+                const lng = prev?.lng ?? Number.NaN;
+                onUpdate((p) => {
+                  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                    return setDesignNodeGeo(p, nodeId, undefined);
+                  }
+                  return setDesignNodeGeo(p, nodeId, { lat, lng });
+                });
+              }}
+            />
+            <input
+              className="studio-input mono"
+              type="number"
+              step="any"
+              placeholder="Longitude"
+              value={getDesignLayoutNode(pkg, nodeId)?.geo?.lng ?? ""}
+              onChange={(e) => {
+                const lng = e.target.value === "" ? Number.NaN : Number(e.target.value);
+                const prev = getDesignLayoutNode(pkg, nodeId)?.geo;
+                const lat = prev?.lat ?? Number.NaN;
+                onUpdate((p) => {
+                  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                    return setDesignNodeGeo(p, nodeId, undefined);
+                  }
+                  return setDesignNodeGeo(p, nodeId, { lat, lng });
+                });
+              }}
+            />
+          </div>
+          {getDesignLayoutNode(pkg, nodeId)?.geo ? (
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => onUpdate((p) => setDesignNodeGeo(p, nodeId, undefined))}
+            >
+              Clear geo
+            </button>
+          ) : null}
         </Field>
       ) : null}
       {kind === "object" ? (

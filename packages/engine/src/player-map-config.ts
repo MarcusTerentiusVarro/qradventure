@@ -18,6 +18,12 @@ export const PLAYER_MAP_CONFIG = {
     you_are_here_stroke: "#3d0605",
     you_are_here_ring: "#8b1510",
   },
+  /** Studio passage edge style (read-only on player map). */
+  passage: {
+    stroke: "#2d6a4f",
+    line_width: 2.5,
+    dash: [8, 4] as const,
+  },
 } as const;
 
 export type PlayerMapConfig = typeof PLAYER_MAP_CONFIG;

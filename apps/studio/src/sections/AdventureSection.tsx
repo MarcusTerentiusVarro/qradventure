@@ -29,7 +29,7 @@ export function AdventureSection() {
         </Field>
         <Field
           label="Internal id"
-          hint="Must match adventure-type QR targets (e.g. install_qr). Renaming updates those mappings automatically."
+          hint="Stable catalog key. Renaming updates any legacy adventure-type QR targets automatically."
         >
           <input
             className="studio-input mono"

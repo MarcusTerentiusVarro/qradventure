@@ -23,9 +23,7 @@ export function CatalogPicker({ onSelect, onBack }: CatalogPickerProps) {
         </section>
         <section className="panel room-panel muted">
           <h1>{ui.catalog.title}</h1>
-          <p className="room-text">
-            {ui.catalog.hintLead} <code>POC-INSTALL</code>, <code>BT-INSTALL</code>.
-          </p>
+          <p className="room-text">{ui.catalog.hintLead}</p>
         </section>
         <ul className="sim-list install-picker">
           {listCatalogEntries().map((entry) => (

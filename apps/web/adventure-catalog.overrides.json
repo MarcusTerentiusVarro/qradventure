@@ -1,17 +1,3 @@
 {
-  "defaultAdventureId": "black_tower",
-  "byAdventureId": {
-    "black_tower": {
-      "label": "A fekete torony (bemutató)",
-      "installCode": "BT-INSTALL"
-    },
-    "poc_gate": {
-      "label": "Zárt kapu (POC, angol)",
-      "installCode": "POC-INSTALL"
-    },
-    "komt": {
-      "label": "KOMT",
-      "installCode": "KOMT-INSTALL"
-    }
-  }
+  "byAdventureId": {}
 }
