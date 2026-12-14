@@ -53,6 +53,7 @@ export {
   roomHasPendingObjectQr,
 } from "./player-map.js";
 export { PLAYER_MAP_CONFIG } from "./player-map-config.js";
+export { collectPackageImageRefs } from "./package-image-refs.js";
 export type {
   PlayerMapFloorView,
   PlayerMapMarkerRole,

@@ -6,6 +6,7 @@ import {
   floorPlanImageRect,
   floorToScreen,
 } from "../playerMapGeometry";
+import { useAdventureSceneImage } from "../useAdventureSceneImage";
 import { fillIrregularReveal, hashUnit } from "../playerMapReveal";
 
 type Props = {
@@ -204,28 +205,28 @@ export function PlayerMapPanel({ adventureId, map, floorLabel }: Props) {
   const [renderError, setRenderError] = useState<string | null>(null);
 
   const activeFloor = map.floors.find((f) => f.id === map.active_floor_id) ?? map.floors[0];
+  const floorImageSrc = useAdventureSceneImage(adventureId, activeFloor?.image);
 
   useEffect(() => {
-    if (!activeFloor?.image) {
+    if (!floorImageSrc) {
       setFloorImage(null);
+      if (activeFloor?.image) {
+        setRenderError(null);
+      }
       return;
     }
-    const encoded = activeFloor.image
-      .replace(/^\/+/, "")
-      .split("/")
-      .map((segment) => encodeURIComponent(segment))
-      .join("/");
-    const src = `/adventures/${encodeURIComponent(adventureId)}/${encoded}`;
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.onload = () => setFloorImage(img);
+    img.onload = () => {
+      setFloorImage(img);
+      setRenderError(null);
+    };
     img.onerror = () => {
       setFloorImage(null);
       setRenderError("Floor plan image failed to load.");
     };
-    img.src = src;
-    setRenderError(null);
-  }, [activeFloor?.image, adventureId]);
+    img.src = floorImageSrc;
+  }, [activeFloor?.image, floorImageSrc]);
 
   const paint = useCallback(() => {
     const canvas = canvasRef.current;

@@ -1,4 +1,7 @@
-import type { AdventurePackage } from "@qr-adventure/engine";
+import {
+  collectPackageImageRefs,
+  type AdventurePackage,
+} from "@qr-adventure/engine";
 import { resolveAdventureImageUrl } from "./adventureAssets";
 
 const DB_NAME = "qr-adventure-assets";
@@ -24,35 +27,10 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-function collectImageRefs(pkg: AdventurePackage): string[] {
-  const refs = new Set<string>();
-  for (const room of pkg.rooms) {
-    if (room.image?.trim()) {
-      refs.add(room.image.trim());
-    }
-  }
-  for (const object of pkg.objects) {
-    if (object.image?.trim()) {
-      refs.add(object.image.trim());
-    }
-  }
-  for (const monster of pkg.monsters) {
-    if (monster.image?.trim()) {
-      refs.add(monster.image.trim());
-    }
-  }
-  for (const item of pkg.items) {
-    if (item.image?.trim()) {
-      refs.add(item.image.trim());
-    }
-  }
-  return [...refs];
-}
-
-/** Download scene images into IndexedDB so play works offline after install. */
+/** Download scene and floor-plan images into IndexedDB for offline play after install. */
 export async function cachePackageImages(pkg: AdventurePackage): Promise<void> {
   const adventureId = pkg.adventure.id;
-  const refs = collectImageRefs(pkg);
+  const refs = collectPackageImageRefs(pkg);
   if (refs.length === 0) {
     return;
   }
@@ -60,6 +38,16 @@ export async function cachePackageImages(pkg: AdventurePackage): Promise<void> {
   const db = await openDb();
   try {
     for (const imageRef of refs) {
+      const key = assetKey(adventureId, imageRef);
+      const alreadyCached = await new Promise<boolean>((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const get = tx.objectStore(STORE).get(key);
+        get.onerror = () => reject(get.error ?? new Error("IndexedDB read failed."));
+        get.onsuccess = () => resolve(get.result !== undefined);
+      });
+      if (alreadyCached) {
+        continue;
+      }
       const url = resolveAdventureImageUrl(adventureId, imageRef);
       if (!url) {
         continue;
@@ -77,7 +65,7 @@ export async function cachePackageImages(pkg: AdventurePackage): Promise<void> {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction(STORE, "readwrite");
         const store = tx.objectStore(STORE);
-        const put = store.put(blob, assetKey(adventureId, imageRef));
+        const put = store.put(blob, key);
         put.onerror = () => reject(put.error ?? new Error("IndexedDB put failed."));
         put.onsuccess = () => resolve();
         tx.onerror = () => reject(tx.error ?? new Error("IndexedDB transaction failed."));

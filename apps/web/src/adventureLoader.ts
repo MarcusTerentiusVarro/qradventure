@@ -90,7 +90,9 @@ export async function loadInstalledAdventurePackage(adventureId: string): Promis
     await cachePackageImages(pkg);
     return pkg;
   }
-  return parseAndValidate(yaml, adventureId);
+  const pkg = parseAndValidate(yaml, adventureId);
+  void cachePackageImages(pkg);
+  return pkg;
 }
 
 export async function removeInstalledAdventurePackage(adventureId: string): Promise<void> {

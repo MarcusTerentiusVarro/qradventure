@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { readCachedImageBlob } from "./adventureAssetCache";
 import { resolveAdventureImageUrl } from "./adventureAssets";
 
-/** Prefer IndexedDB scene art (offline); fall back to network URL. */
+/** Prefer IndexedDB cached image (scene art, floor plans); fall back to network URL. */
 export function useAdventureSceneImage(
   adventureId: string,
   imageRef: string | null | undefined,

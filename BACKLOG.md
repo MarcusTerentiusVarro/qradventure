@@ -240,7 +240,7 @@ design:
 
 **Cél:** Opcionális „Térkép” nézet játék közben — **nem** helyettesíti a QR-t.
 
-**Állapot (2026-12-14):** fő funkció **kész** (toolbar térkép, ködbe burkolás, jelölők). Hátra: átjáró vonalak + offline `plans/` cache.
+**Állapot (2026-12-14):** fő funkció **kész** (toolbar térkép, canvas, jelölők, offline `plans/` cache). Hátra: **P1.4** átjáró vonalak.
 
 ### Feladatok
 
@@ -248,11 +248,11 @@ design:
 - [x] **P1.2** Aktuális helyszín kiemelése — `current_room` + `is_current` marker, piros pin + címke (`PlayerMapPanel`, `PLAYER_MAP_CONFIG`).
 - [x] **P1.3** Felfedezett helyek — `world_state.discovered_rooms` (szoba QR után), irregular reveal körök (`playerMapReveal.ts`); **`muted`** marker, ha a szobában nincs már beolvasandó objektum QR (`scanned_objects`). *Megjegyzés:* nem kizárólag `visited_*` flag-ek, hanem dedikált mentés + scan állapot.
 - [ ] **P1.4** Passage vonalak read-only a canvasen (`design.layout.links`, `kind: passage`) — Studio élek megjelenítése nélkül játékban.
-- [ ] **P1.5** Offline: `plans/` floor képek ugyanaz az **IndexedDB asset cache**, mint a jelenetképek (`adventureAssetCache` / install flow bővítés). *Ma:* alaprajz a telepített csomag URL-jéről (`PlayerMapPanel`); offline csak ha a SW/cache már tartalmazza a fájlt.
+- [x] **P1.5** Offline: `plans/` floor képek ugyanaz az **IndexedDB asset cache**, mint a jelenetképek (`collectPackageImageRefs`, `cachePackageImages` install + resume backfill; `PlayerMapPanel` → `useAdventureSceneImage`).
 
 **Elfogadás**
 
-- Telepített kalandban offline is látszik az alaprajz + „hol vagy”. → **részben teljesül** (online / SW-cache után); P1.5 után teljes offline garantia.
+- Telepített kalandban offline is látszik az alaprajz + „hol vagy”.
 
 **Függőség:** D5; implementáció: `packages/engine/src/player-map.ts`, `player-map-config.ts`, `apps/web/src/components/PlayerMapPanel.tsx`, `playerMapGeometry.ts`.
 
@@ -291,7 +291,7 @@ D5 + P1 asset cache → P1 → P2
 | **M3** | D3 | + entitások a térképről |
 | **M4** | D4 | Passage + note |
 | **M5** | D5, D6 | Alaprajz szintek |
-| **M6** | P1 | Player map nézet — **részben kész** (P1.4–P1.5 hátra) |
+| **M6** | P1 | Player map nézet — **P1.4 hátra** |
 | **M7** | P2 | Geo (ha kell) |
 
 ---
@@ -332,4 +332,4 @@ D5 + P1 asset cache → P1 → P2
 
 ---
 
-*Utolsó frissítés: 2026-12-14 — **D0–D6 kész**, **P1 nagy része kész** (P1.4 passage vonalak, P1.5 offline plans cache). Következő javasolt: **P1.4** vagy **P1.5**, majd **P2** ha kell geo.*
+*Utolsó frissítés: 2026-12-14 — **D0–D6 kész**, **P1.1–P1.3 + P1.5 kész**. Következő javasolt: **P1.4** passage vonalak, majd **P2** ha kell geo.*
