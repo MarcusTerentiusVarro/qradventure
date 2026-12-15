@@ -8,6 +8,7 @@ export function createBlankAdventure(): AdventurePackage {
       title: "Untitled Adventure",
       version: "0.1.0",
       author: "",
+      themes: "basic",
       description: "A new QR adventure.",
       entry_room: "start",
       completion_flag: "adventure_complete",

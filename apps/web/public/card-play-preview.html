@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#3d2e1a" />
+    <title>Card play UI — preview</title>
+    <!-- Card chrome: injected by script from adventure.themes → themes/<pack>/ -->
+    <style>
+      .preview-chrome select {
+        font: inherit;
+        font-size: 0.7rem;
+        padding: 0.2rem 0.35rem;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(0, 0, 0, 0.25);
+        color: inherit;
+        max-width: 10rem;
+      }
+      .preview-theme-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.65rem;
+        width: 100%;
+        margin-top: 0.15rem;
+      }
+      .preview-theme-row label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        cursor: pointer;
+      }
+      #theme-paths {
+        flex: 1 1 100%;
+        margin: 0;
+        font-size: 0.62rem;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        line-height: 1.35;
+        opacity: 0.88;
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body data-panel="room" data-theme="light" data-theme-pack="basic">
+    <div class="preview-chrome">
+      <span>Card play UI preview — theme packs like production</span>
+      <a id="ui-doc-link" href="/" title="Vissza az alkalmazáshoz">← App</a>
+      <div class="preview-tabs" role="tablist" aria-label="Kártya típus">
+        <button type="button" class="is-on" data-panel="room" role="tab">Helyszín</button>
+        <button type="button" data-panel="encounter" role="tab">Találkozás</button>
+        <button type="button" data-panel="object" role="tab">Tárgy</button>
+      </div>
+      <div class="preview-theme-row">
+        <label>
+          Kaland
+          <select id="adventure-select" aria-label="Kaland (YAML adventure.themes)"></select>
+        </label>
+        <label>
+          Pack
+          <select id="pack-select" aria-label="Theme pack (themes manifest)"></select>
+        </label>
+        <label><input type="checkbox" id="long-desc-toggle" /> Hosszú leírás</label>
+        <label><input type="checkbox" id="theme-toggle" /> Sötét téma</label>
+        <p id="theme-paths" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="play-stage">
+      <article class="game-card" data-kind="room" aria-labelledby="card-ribbon">
+        <div class="game-card__inner">
+          <header class="card-header">
+            <img
+              class="card-header__bg"
+              src=""
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              width="366"
+              height="72"
+            />
+            <div class="card-header__foreground">
+              <div class="card-header__main">
+                <p class="card-adventure">KÖMT</p>
+                <ul class="card-stats" aria-label="Statisztikák">
+                  <li><span class="stat-heart" aria-hidden="true">♥</span> 12</li>
+                  <li><span aria-hidden="true">⚔</span> 3</li>
+                  <li><span aria-hidden="true">★</span> 40</li>
+                </ul>
+              </div>
+              <div class="card-tools">
+                <button type="button" class="card-tool" title="Tárgyak" aria-label="Tárgyak, 2 elem">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path
+                      d="M12 7.1Q9.3 8.2 8.25 10.4C7.35 12.3 7.35 16 8.4 17.95H15.6C16.65 16 16.65 12.3 15.75 10.4Q14.7 8.2 12 7.1Z"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M9.15 10.1Q12 11.15 14.85 10.1"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                    />
+                    <path d="M6.75 18.45H17.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  </svg>
+                  <span class="badge">2</span>
+                </button>
+                <button type="button" class="card-tool" title="Térkép" aria-label="Térkép">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path
+                      d="M8 4l4 2 4-2v16l-4 2-4-2-4 2V4z"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M12 6v16M8 4v16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button type="button" class="card-tool" title="Súgó" aria-label="Súgó">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75" />
+                    <path
+                      d="M9.5 9.25a2.75 2.75 0 0 1 5 1.35c0 1.65-2.5 2.15-2.5 3.65"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="12" cy="17.25" r="1" fill="currentColor" />
+                  </svg>
+                </button>
+                <button type="button" class="card-tool" title="Menü" aria-label="Menü">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M5 7h14" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+                    <path d="M5 12h14" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+                    <path d="M5 17h14" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div class="card-art-band">
+            <figure class="card-art">
+              <div class="card-art__frame">
+                <img id="card-art-img" src="" alt="" />
+              </div>
+            </figure>
+            <div class="card-ribbon-wrap">
+              <p class="card-ribbon" id="card-ribbon">
+                <img
+                  class="card-ribbon__bg"
+                  src=""
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  width="374"
+                  height="40"
+                />
+                <span class="card-ribbon__text">Büfé</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="card-textbox">
+            <div id="card-description" class="card-description" role="region" aria-label="Leírás"></div>
+          </div>
+
+          <div class="card-actions" id="card-actions">
+            <button type="button" class="btn btn-cta fight encounter-only" hidden>Harc</button>
+            <button type="button" class="btn btn-cta primary">QR beolvasás</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <script>
+      const roomDescriptionShort =
+        "Ez a büfé. Vehetnél Milkát, rizskását vagy szarvasi kávét,\n" +
+        "de most inkább a kapszulás kávéfőző érdekel.\n" +
+        "Egyszerű használni, csak bedobsz egy Kapszulát, és megnyomsz egy gombot.";
+
+      const roomDescriptionLong =
+        "Üdvözlünk! A játékhoz scannelj QR kódokat.\n" +
+        "A játékban részt vevő helyszíneken jól látható helyen keresd a kódokat. " +
+        "Egyes helyszíneken lehetnek tárgyak újabb QR kódokkal (láthatóan vagy elrejtve), " +
+        "ha használni akarod őket, scanneld be azokat is.\n\n" +
+        "Ebben a rövid kalandban egy kávét kell szerezned a műhelyre érkezés előtt. " +
+        "Vannak további helyszínek is, amiket érdemes lehet meglátogatnod.";
+
+      /** Mirrors adventure.yaml: adventure.themes → themes/<pack>/light|dark */
+      const adventures = {
+        komt: {
+          themes: "basic",
+          label: "KÖMT — themes: basic",
+          adventureTitle: "KÖMT",
+          defaultPanel: "room",
+          panels: {
+            room: {
+              kind: "room",
+              title: "Büfé",
+              img: "/adventures/komt/images/bufe.svg",
+              showFight: false,
+              descriptionBlocks: [{ text: roomDescriptionShort }],
+              descriptionBlocksLong: [{ text: roomDescriptionLong }],
+            },
+            encounter: {
+              kind: "encounter",
+              title: "Tornaterem",
+              img: "/adventures/komt/images/tornaterem.svg",
+              showFight: true,
+              descriptionBlocks: [
+                {
+                  text: "A tornaterem ajtaja nyitva van. A pálya szélén egy alak vár rád, kezében lándzsával.",
+                },
+                { text: "…és a sarokban ott áll Joachim, mint egy vérszomjas vámpír.", foe: true },
+              ],
+            },
+            object: {
+              kind: "object",
+              title: "LARPSafe kard",
+              img: "/adventures/komt/images/larpsafe_kard.svg",
+              showFight: false,
+              descriptionBlocks: [
+                {
+                  text: "Rozsdás, de még éles kard. A fegyver különleges — harcban többlet sebzést adhat.",
+                },
+              ],
+            },
+          },
+        },
+        black_tower: {
+          themes: "basic",
+          label: "Fekete torony — themes: basic",
+          adventureTitle: "A fekete torony",
+          defaultPanel: "room",
+          panels: {
+            room: {
+              kind: "room",
+              title: "Bejárati csarnok",
+              img: "/adventures/black_tower/images/entrance_hall.svg",
+              showFight: false,
+              descriptionBlocks: [
+                {
+                  text: "Köd gomolyog a romos csarnokban. A fáklyák halvány fénye alatt itt kezdődik a kaland.",
+                },
+              ],
+            },
+            encounter: {
+              kind: "encounter",
+              title: "Kripta",
+              img: "/adventures/black_tower/images/crypt.svg",
+              showFight: true,
+              descriptionBlocks: [{ text: "Valami mozog az árnyékban — készen állsz a harcra?" }],
+            },
+            object: {
+              kind: "object",
+              title: "Vaskorona",
+              img: "/adventures/black_tower/images/iron_crown.svg",
+              showFight: false,
+              descriptionBlocks: [{ text: "A korona nehéz, de méltó a torony urára." }],
+            },
+          },
+        },
+        poc: {
+          themes: "basic",
+          label: "Locked Gate — themes: basic",
+          adventureTitle: "The Locked Gate",
+          defaultPanel: "room",
+          panels: {
+            room: {
+              kind: "room",
+              title: "Castle Gate",
+              img: "/adventures/poc/images/castle_gate.svg",
+              showFight: false,
+              descriptionBlocks: [
+                {
+                  text: "A plain archway looks out on the courtyard. Scan onward when you are ready.",
+                },
+              ],
+            },
+            encounter: {
+              kind: "encounter",
+              title: "Courtyard",
+              img: "/adventures/poc/images/entrance.svg",
+              showFight: true,
+              descriptionBlocks: [{ text: "Krampusz might still be lurking near the chest." }],
+            },
+            object: {
+              kind: "object",
+              title: "Reliquary",
+              img: "/adventures/poc/images/reliquary.svg",
+              showFight: false,
+              descriptionBlocks: [{ text: "An ornate reliquary — the demo’s objective." }],
+            },
+          },
+        },
+      };
+
+      const body = document.body;
+      const card = document.querySelector(".game-card");
+      const art = document.getElementById("card-art-img");
+      const adventureTitleEl = document.querySelector(".card-adventure");
+      const ribbon = document.getElementById("card-ribbon");
+      const ribbonText = ribbon.querySelector(".card-ribbon__text");
+      const descriptionEl = document.getElementById("card-description");
+      const tabButtons = document.querySelectorAll(".preview-tabs button");
+      const adventureSelect = document.getElementById("adventure-select");
+      const packSelect = document.getElementById("pack-select");
+      const themePathsEl = document.getElementById("theme-paths");
+
+      let activeAdventureId = "komt";
+      let activePanel = "room";
+      let longDescription = false;
+      let activePack = "basic";
+      let manifestPacks = ["basic"];
+
+      function themeHref(pack, part) {
+        return `/themes/${pack}/${part}`;
+      }
+
+      async function assertThemeAsset(href, kind) {
+        const res = await fetch(href, { cache: "no-store" });
+        const type = res.headers.get("content-type") ?? "";
+        const text = await res.text();
+        if (!res.ok || type.includes("text/html") || /^\s*</.test(text)) {
+          throw new Error(
+            `${kind} ${href} returned HTML (not CSS). Start web dev: npm run dev -w @qr-adventure/web`,
+          );
+        }
+      }
+
+      function linkStylesheet(id, href) {
+        return new Promise((resolve, reject) => {
+          let link = document.getElementById(id);
+          if (!link) {
+            link = document.createElement("link");
+            link.id = id;
+            link.rel = "stylesheet";
+            document.head.appendChild(link);
+          }
+          let settled = false;
+          const finish = (ok, err) => {
+            if (settled) {
+              return;
+            }
+            settled = true;
+            clearTimeout(timer);
+            link.removeEventListener("load", onLoad);
+            link.removeEventListener("error", onErr);
+            if (ok) {
+              resolve();
+            } else {
+              reject(err ?? new Error(`Failed to load ${href}`));
+            }
+          };
+          const onLoad = () => finish(true);
+          const onErr = () => finish(false);
+          const timer = setTimeout(() => {
+            try {
+              finish(Boolean(link.sheet));
+            } catch {
+              finish(true);
+            }
+          }, 8000);
+          link.addEventListener("load", onLoad);
+          link.addEventListener("error", onErr);
+          if (link.getAttribute("href") === href) {
+            try {
+              if (link.sheet) {
+                finish(true);
+                return;
+              }
+            } catch {
+              finish(true);
+              return;
+            }
+          }
+          link.href = href;
+        });
+      }
+
+      async function loadThemePack(pack) {
+        activePack = pack;
+        body.dataset.themePack = pack;
+        packSelect.value = pack;
+        const layoutHref = themeHref(pack, "card-play-layout.css");
+        const lightHref = themeHref(pack, "light/theme.css");
+        const darkHref = themeHref(pack, "dark/theme.css");
+        await assertThemeAsset(layoutHref, "layout");
+        await assertThemeAsset(lightHref, "light");
+        await assertThemeAsset(darkHref, "dark");
+        await linkStylesheet("card-theme-layout", layoutHref);
+        await linkStylesheet("card-theme-light", lightHref);
+        await linkStylesheet("card-theme-dark", darkHref);
+        refreshThemePaths();
+        applyAppearance(body.dataset.theme === "dark");
+      }
+
+      function themeDecorPaths() {
+        const style = getComputedStyle(body);
+        return {
+          header: style.getPropertyValue("--decor-header-bar").trim(),
+          ribbon: style.getPropertyValue("--decor-ribbon-type").trim(),
+        };
+      }
+
+      function applyAppearance(dark) {
+        body.dataset.theme = dark ? "dark" : "light";
+        document.getElementById("theme-toggle").checked = dark;
+        const paths = themeDecorPaths();
+        const headerBg = document.querySelector(".card-header__bg");
+        const ribbonBg = document.querySelector(".card-ribbon__bg");
+        if (headerBg && paths.header) {
+          headerBg.src = paths.header;
+        }
+        if (ribbonBg && paths.ribbon) {
+          ribbonBg.src = paths.ribbon;
+        }
+        refreshThemePaths();
+      }
+
+      function refreshThemePaths() {
+        const appearance = body.dataset.theme;
+        const adv = adventures[activeAdventureId];
+        const paths = themeDecorPaths();
+        themePathsEl.textContent =
+          `adventure.themes="${adv.themes}" → pack "${activePack}" · ` +
+          `data-theme="${appearance}" · ` +
+          `layout ${themeHref(activePack, "card-play-layout.css")} · ` +
+          `${themeHref(activePack, appearance + "/theme.css")} · ` +
+          `decor ${paths.header || "—"}`;
+      }
+
+      function currentPanels() {
+        return adventures[activeAdventureId].panels;
+      }
+
+      function renderDescription(panelKey) {
+        const p = currentPanels()[panelKey];
+        if (!p) {
+          return;
+        }
+        const blocks =
+          longDescription && p.descriptionBlocksLong
+            ? p.descriptionBlocksLong
+            : p.descriptionBlocks;
+        descriptionEl.replaceChildren();
+        for (const block of blocks) {
+          const para = document.createElement("p");
+          para.textContent = block.text;
+          if (block.foe) {
+            para.classList.add("foe");
+          }
+          descriptionEl.appendChild(para);
+        }
+      }
+
+      function applyPanel(panelKey) {
+        const panels = currentPanels();
+        if (!panels[panelKey]) {
+          panelKey = adventures[activeAdventureId].defaultPanel;
+        }
+        activePanel = panelKey;
+        const p = panels[panelKey];
+        body.dataset.panel = panelKey;
+        card.dataset.kind = p.kind;
+        ribbonText.textContent = p.title;
+        art.src = p.img;
+        art.alt = p.title;
+        renderDescription(panelKey);
+        const fightBtn = document.querySelector(".btn.fight");
+        if (fightBtn) {
+          fightBtn.hidden = !p.showFight;
+        }
+        tabButtons.forEach((b) => b.classList.toggle("is-on", b.dataset.panel === panelKey));
+      }
+
+      async function applyAdventure(adventureId) {
+        activeAdventureId = adventureId;
+        adventureSelect.value = adventureId;
+        const adv = adventures[adventureId];
+        adventureTitleEl.textContent = adv.adventureTitle;
+        if (adv.themes !== activePack) {
+          await loadThemePack(adv.themes);
+        } else {
+          refreshThemePaths();
+        }
+        applyPanel(adv.defaultPanel);
+      }
+
+      function fillSelect(select, values) {
+        select.replaceChildren();
+        for (const value of values) {
+          const opt = document.createElement("option");
+          opt.value = value;
+          opt.textContent = value;
+          select.appendChild(opt);
+        }
+      }
+
+      document.querySelectorAll(".preview-tabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyPanel(btn.dataset.panel);
+        });
+      });
+
+      document.getElementById("long-desc-toggle").addEventListener("change", (e) => {
+        longDescription = e.target.checked;
+        renderDescription(activePanel);
+      });
+
+      document.getElementById("theme-toggle").addEventListener("change", (e) => {
+        applyAppearance(e.target.checked);
+      });
+
+      adventureSelect.addEventListener("change", (e) => {
+        applyAdventure(e.target.value);
+      });
+
+      packSelect.addEventListener("change", (e) => {
+        loadThemePack(e.target.value);
+      });
+
+      (async function init() {
+        Object.keys(adventures).forEach((id) => {
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = adventures[id].label;
+          adventureSelect.appendChild(opt);
+        });
+
+        try {
+          const res = await fetch("/themes/manifest.json", { cache: "no-store" });
+          if (res.ok) {
+            const text = await res.text();
+            if (!/^\s*</.test(text)) {
+              const data = JSON.parse(text);
+              if (Array.isArray(data.packs) && data.packs.length) {
+                manifestPacks = data.packs;
+              }
+            }
+          }
+        } catch {
+          /* use default */
+        }
+        fillSelect(packSelect, manifestPacks);
+
+        try {
+          await loadThemePack(adventures.komt.themes);
+          await applyAdventure("komt");
+        } catch (err) {
+          themePathsEl.textContent = err instanceof Error ? err.message : String(err);
+          themePathsEl.style.color = "#ffb4a8";
+        }
+      })();
+    </script>
+  </body>
+</html>

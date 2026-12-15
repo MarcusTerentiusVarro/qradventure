@@ -2,6 +2,7 @@ import { validateDesignDocument } from "./design.js";
 import { MAX_HP } from "./events.js";
 import type { AdventurePackage, EventAction, StateStore } from "./types.js";
 import type { SaveSlot } from "./types.js";
+import { isKnownCardThemePack } from "./cardThemePacks.js";
 import type { ValidationIssue, ValidationResult, ValidationSeverity } from "./validation-types.js";
 import { AdventureValidationError } from "./validation-types.js";
 
@@ -266,6 +267,14 @@ export function validateAdventurePackage(pkg: AdventurePackage): ValidationResul
   }
   if (!pkg.adventure?.version?.trim()) {
     push(issues, "MISSING_REQUIRED_FIELD", "adventure.version is required.");
+  }
+  if (pkg.adventure.themes && !isKnownCardThemePack(pkg.adventure.themes)) {
+    push(
+      issues,
+      "UNKNOWN_THEME_PACK",
+      `adventure.themes "${pkg.adventure.themes}" is not in apps/web/public/themes/manifest.json.`,
+      "warning",
+    );
   }
   if (pkg.rooms.length === 0) {
     push(issues, "MISSING_ROOM", "Adventure must define at least one room.");

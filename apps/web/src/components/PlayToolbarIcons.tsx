@@ -80,6 +80,8 @@ type ToolbarIconButtonProps = {
   disabled?: boolean;
   children: ReactNode;
   badge?: number;
+  /** Card play header chrome (default: legacy top bar). */
+  variant?: "toolbar" | "card";
 };
 
 export function PlayToolbarIconButton({
@@ -88,11 +90,13 @@ export function PlayToolbarIconButton({
   disabled,
   children,
   badge,
+  variant = "toolbar",
 }: ToolbarIconButtonProps) {
+  const isCard = variant === "card";
   return (
     <button
       type="button"
-      className="play-toolbar-icon-btn"
+      className={isCard ? "card-tool" : "play-toolbar-icon-btn"}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
@@ -100,7 +104,7 @@ export function PlayToolbarIconButton({
     >
       {children}
       {badge != null && badge > 0 ? (
-        <span className="play-toolbar-badge" aria-hidden="true">
+        <span className={isCard ? "badge" : "play-toolbar-badge"} aria-hidden="true">
           {badge}
         </span>
       ) : null}

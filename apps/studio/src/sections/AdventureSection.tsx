@@ -1,3 +1,4 @@
+import { DEFAULT_CARD_THEME_PACK, KNOWN_CARD_THEME_PACKS } from "@qr-adventure/engine";
 import { Field } from "../components/Field";
 import { StudioTextarea } from "../components/StudioTextarea";
 import { syncAdventureQrTargets } from "../qrAdventureIdSync";
@@ -80,6 +81,30 @@ export function AdventureSection() {
               }))
             }
           />
+        </Field>
+        <Field
+          label={ui.sections.adventure.theme}
+          hint={ui.sections.adventure.themeHint}
+        >
+          <select
+            className="studio-input"
+            value={a.themes ?? DEFAULT_CARD_THEME_PACK}
+            onChange={(e) =>
+              updatePackage((p) => ({
+                ...p,
+                adventure: {
+                  ...p.adventure,
+                  themes: e.target.value || DEFAULT_CARD_THEME_PACK,
+                },
+              }))
+            }
+          >
+            {KNOWN_CARD_THEME_PACKS.map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
         </Field>
         <Field label="Install notice" hint="Shown on the install screen before play.">
           <StudioTextarea

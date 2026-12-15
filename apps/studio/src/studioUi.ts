@@ -73,7 +73,7 @@ export type StudioUi = {
     roleHospital: string;
   };
   sections: {
-    adventure: { title: string; lead: string };
+    adventure: { title: string; lead: string; theme: string; themeHint: string };
     graph: {
       title: string;
       lead: string;
@@ -189,6 +189,8 @@ const hu: StudioUi = {
     adventure: {
       title: "Kaland",
       lead: "A csomag áttekintése. A részleteket az oldalsáv szekcióiban szerkesztheti.",
+      theme: "Kártya téma",
+      themeHint: "Kártyafelület: apps/web/public/themes/<név>/light és dark.",
     },
     graph: {
       title: "Térkép",
@@ -309,6 +311,8 @@ const en: StudioUi = {
     adventure: {
       title: "Adventure",
       lead: "Overview of your story package. Use the sidebar to edit locations, objects, and QR codes.",
+      theme: "Card theme",
+      themeHint: "Play card chrome: public/themes/<name>/light and dark.",
     },
     graph: {
       title: "World map",

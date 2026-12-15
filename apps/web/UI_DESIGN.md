@@ -17,6 +17,16 @@ This document describes the **client (player PWA)** look and feel: where styles 
 - **Light + dark themes:** default parchment look is **light**; **dark** reuses the same token names on `[data-theme="dark"]`. Players pick **Light**, **Dark**, or **System** (follows `prefers-color-scheme`, updates live).
 - **Scene art** from adventures is shown with a light **sepia** filter for cohesion with the parchment shell.
 
+### Card play UI (next iteration — preview)
+
+Static mock of the proposed **trading-card** play layout (KÖMT art, room / encounter / object tabs):
+
+`npm run dev -w @qr-adventure/web` → [http://localhost:5173/card-play-preview.html](http://localhost:5173/card-play-preview.html)
+
+Source: `public/card-play-preview.html` (design mock). Production play uses the same markup in `GamePlay.tsx` and loads `/themes/<pack>/…` from `adventure.themes`. Art uses a **fixed-height** frame; location text has a **minimum** height then the card **grows downward** with longer copy (page scroll, no inner scrollbars).
+
+**Card chrome themes:** `apps/web/public/themes/<pack>/` (`basic/light`, `basic/dark`, `card-play-layout.css`). Adventures set `adventure.themes: basic` in YAML. Preview: `public/card-play-preview.html`.
+
 ---
 
 ## File map (what to open)

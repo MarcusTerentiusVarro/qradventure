@@ -189,7 +189,7 @@ const ui = {
 };
 
 const guide = {
-  title: "Játékos útmutató",
+  title: "Útmutató játékosoknak",
   sections: [
     {
       title: "Mi ez?",

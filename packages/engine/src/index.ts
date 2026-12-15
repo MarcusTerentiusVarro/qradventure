@@ -1,5 +1,12 @@
 export { parseAdventurePackage } from "./parse.js";
 export {
+  KNOWN_CARD_THEME_PACKS,
+  DEFAULT_CARD_THEME_PACK,
+  isKnownCardThemePack,
+  cardThemeLayoutHref,
+  cardThemeAppearanceHref,
+} from "./cardThemePacks.js";
+export {
   DESIGN_CANVAS_HEIGHT,
   DESIGN_CANVAS_WIDTH,
   canvasCenterToNormalized,

@@ -2,6 +2,7 @@ adventure:
   id: poc_gate
   title: The Locked Gate
   version: "1.5"
+  themes: basic
   description: |
     A short demo adventure. Pass the castle gate into the courtyard, brave Krampus if he appears, then reach the inner sanctum and claim the relic.
   entry_room: castle_gate

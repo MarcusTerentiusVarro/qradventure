@@ -1,6 +1,7 @@
 import type { PlayerMapView } from "@qr-adventure/engine";
 import { useState } from "react";
 import { useUi } from "../clientUiSettings";
+import { PlayCardModalShell } from "./PlayCardModalShell";
 import { PlayerGeoMapPanel } from "./PlayerGeoMapPanel";
 import { PlayerMapPanel } from "./PlayerMapPanel";
 
@@ -16,54 +17,53 @@ export function PlayerMapModal({ adventureId, map, onClose }: Props) {
   const [layer, setLayer] = useState<"floor" | "geo">("floor");
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={ui.play.mapTitle}>
-      <div className="modal modal-wide">
-        <header className="modal-header">
-          <h2>{ui.play.mapTitle}</h2>
-          <button type="button" className="btn ghost" onClick={onClose}>
-            {ui.play.close}
+    <PlayCardModalShell
+      title={ui.play.mapTitle}
+      titleId="player-map-title"
+      onClose={onClose}
+      closeLabel={ui.play.close}
+      wide
+      align="center"
+    >
+      {showGeo ? (
+        <div className="player-map-layer-tabs" role="tablist" aria-label={ui.play.mapLayerTabs}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={layer === "floor"}
+            className={`btn small${layer === "floor" ? " primary" : ""}`}
+            onClick={() => setLayer("floor")}
+          >
+            {ui.play.mapTabFloor}
           </button>
-        </header>
-        {showGeo ? (
-          <div className="player-map-layer-tabs" role="tablist" aria-label={ui.play.mapLayerTabs}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={layer === "floor"}
-              className={`btn small${layer === "floor" ? " primary" : ""}`}
-              onClick={() => setLayer("floor")}
-            >
-              {ui.play.mapTabFloor}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={layer === "geo"}
-              className={`btn small${layer === "geo" ? " primary" : ""}`}
-              onClick={() => setLayer("geo")}
-            >
-              {ui.play.mapTabGeo}
-            </button>
-          </div>
-        ) : null}
-        {layer === "floor" || !showGeo ? (
-          <>
-            <p className="player-map-lead">{ui.play.mapLead}</p>
-            <PlayerMapPanel
-              adventureId={adventureId}
-              map={map}
-              floorLabel={ui.play.mapFloor}
-            />
-          </>
-        ) : (
-          <PlayerGeoMapPanel
+          <button
+            type="button"
+            role="tab"
+            aria-selected={layer === "geo"}
+            className={`btn small${layer === "geo" ? " primary" : ""}`}
+            onClick={() => setLayer("geo")}
+          >
+            {ui.play.mapTabGeo}
+          </button>
+        </div>
+      ) : null}
+      {layer === "floor" || !showGeo ? (
+        <>
+          <p className="player-map-lead">{ui.play.mapLead}</p>
+          <PlayerMapPanel
+            adventureId={adventureId}
             map={map}
-            privacyNotice={ui.play.geoPrivacyNotice}
-            emptyHint={ui.play.geoMapEmpty}
-            youAreHereLabel={ui.play.mapYouAreHere}
+            floorLabel={ui.play.mapFloor}
           />
-        )}
-      </div>
-    </div>
+        </>
+      ) : (
+        <PlayerGeoMapPanel
+          map={map}
+          privacyNotice={ui.play.geoPrivacyNotice}
+          emptyHint={ui.play.geoMapEmpty}
+          youAreHereLabel={ui.play.mapYouAreHere}
+        />
+      )}
+    </PlayCardModalShell>
   );
 }

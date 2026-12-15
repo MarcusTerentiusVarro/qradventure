@@ -31,6 +31,11 @@ export interface AdventureMeta {
   death_recovery_event?: string;
   /** Designated hospital / recovery room id (reachable only via its QR). */
   hospital_room?: string;
+  /**
+   * Card chrome pack id (`apps/web/public/themes/<id>/`, e.g. `basic` → `/themes/basic/light|dark`).
+   * Defaults to `basic` when omitted.
+   */
+  themes?: string;
   /** Event when the hospital room QR is scanned while `needs_hospital` is set. */
   hospital_recovery_event?: string;
 }

@@ -1,6 +1,8 @@
 import {
+  DEFAULT_CARD_THEME_PACK,
   formatTimerTimeForPlayer,
   GameRuntime,
+  isKnownCardThemePack,
   resolveQrPayload,
   validateAdventurePackage,
   type GameView,
@@ -11,13 +13,8 @@ import type { QrScanOutcome } from "./QrScanner";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { PlayGameMenuModal } from "./components/PlayGameMenuModal";
 import { PlayerHelpModal } from "./components/PlayerHelpModal";
+import { PlayerInventoryModal } from "./components/PlayerInventoryModal";
 import { PlayerMapModal } from "./components/PlayerMapModal";
-import {
-  IconStatDamage,
-  IconStatHp,
-  IconStatScore,
-  PlayStatItem,
-} from "./components/PlayStatIcons";
 import {
   IconHelp,
   IconInventorySack,
@@ -29,7 +26,9 @@ import { QrScanner } from "./QrScanner";
 import { writeSave } from "./save";
 import { useClientDeveloperMode } from "./clientDeveloperMode";
 import { useClientUiSettings, useUi } from "./clientUiSettings";
+import { buildCardPlayCopy } from "./playCardCopy";
 import { timerStateLabel } from "./uiStrings";
+import { useCardThemePack } from "./useCardThemePack";
 
 interface GamePlayProps {
   runtime: GameRuntime;
@@ -88,8 +87,28 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
     view.puzzle_prompt?.accepts_input,
   ]);
 
-  const adventureId = runtime.getPackage().adventure.id;
+  const adventureMeta = runtime.getPackage().adventure;
+  const adventureId = adventureMeta.id;
+  const themePack = isKnownCardThemePack(adventureMeta.themes)
+    ? adventureMeta.themes!
+    : DEFAULT_CARD_THEME_PACK;
+  const { ready: themeReady, error: themeError, decor: themeDecor } = useCardThemePack(themePack);
   const sceneImageUrl = useAdventureSceneImage(adventureId, view.scene_image);
+
+  const cardCopy = useMemo(() => {
+    const base = buildCardPlayCopy(view, ui.play, developerMode);
+    const blocks = [...base.blocks];
+    if (view.status_message?.trim()) {
+      blocks.unshift({ text: view.status_message });
+    }
+    if (view.combat_log?.length) {
+      blocks.push({ text: ui.play.battle, muted: true });
+      for (const line of view.combat_log) {
+        blocks.push({ text: line });
+      }
+    }
+    return { ...base, blocks };
+  }, [developerMode, ui.play, view]);
 
   const sceneImageAlt = useMemo(() => {
     if (view.scene === "object" && view.focused_object) {
@@ -167,143 +186,201 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
   );
 
   return (
-    <div className="app">
-      <header className="top-bar top-bar--play">
-        <div className="top-bar-title-row">
-          <div className="title-wrap">
-            <h1>{view.adventure_title}</h1>
-            {developerMode ? (
-              <span className="badge">{runtime.getPackage().adventure.id}</span>
-            ) : null}
-          </div>
-        </div>
-        <div className="top-bar-stats-row">
-          <div className="stats play-stats">
-            <PlayStatItem label={ui.play.hp} value={view.hp} icon={<IconStatHp />} />
-            <PlayStatItem label={ui.play.damage} value={view.damage} icon={<IconStatDamage />} />
-            <PlayStatItem label={ui.play.score} value={view.score} icon={<IconStatScore />} />
-          </div>
-        </div>
-        <div className="top-bar-play-actions">
-          <PlayToolbarIconButton
-            label={ui.play.inventoryAria(view.inventory.length)}
-            onClick={() => setInventoryOpen(true)}
-            badge={view.inventory.length}
+    <>
+      <div className="play-stage">
+        {!themeReady ? (
+          <p className="play-stage-loading" role="status">
+            {themeError ?? ui.app.loading}
+          </p>
+        ) : (
+          <article
+            className="game-card"
+            data-kind={cardCopy.kind}
+            aria-labelledby="card-ribbon"
           >
-            <IconInventorySack />
-          </PlayToolbarIconButton>
-          <PlayToolbarIconButton
-            label={view.player_map ? ui.play.mapAria : ui.play.mapUnavailable}
-            onClick={() => setMapOpen(true)}
-            disabled={!view.player_map}
-          >
-            <IconMap />
-          </PlayToolbarIconButton>
-          <PlayToolbarIconButton label={ui.help.open} onClick={() => setHelpOpen(true)}>
-            <IconHelp />
-          </PlayToolbarIconButton>
-          <PlayToolbarIconButton label={ui.play.menu} onClick={() => setGameMenuOpen(true)}>
-            <IconMenu />
-          </PlayToolbarIconButton>
-        </div>
-      </header>
+            <div className="game-card__inner">
+              <header className="card-header">
+                {themeDecor.header ? (
+                  <img
+                    className="card-header__bg"
+                    src={themeDecor.header}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    width={366}
+                    height={72}
+                  />
+                ) : null}
+                <div className="card-header__foreground">
+                  <div className="card-header__main">
+                    <p className="card-adventure">
+                      {view.adventure_title}
+                      {developerMode ? (
+                        <span className="card-adventure-id"> · {adventureId}</span>
+                      ) : null}
+                    </p>
+                    <ul className="card-stats" aria-label={ui.play.hp}>
+                      <li>
+                        <span className="stat-heart" aria-hidden="true">
+                          ♥
+                        </span>{" "}
+                        {view.hp}
+                      </li>
+                      <li>
+                        <span aria-hidden="true">⚔</span> {view.damage}
+                      </li>
+                      <li>
+                        <span aria-hidden="true">★</span> {view.score}
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="card-tools">
+                    <PlayToolbarIconButton
+                      variant="card"
+                      label={ui.play.inventoryAria(view.inventory.length)}
+                      onClick={() => setInventoryOpen(true)}
+                      badge={view.inventory.length}
+                    >
+                      <IconInventorySack />
+                    </PlayToolbarIconButton>
+                    <PlayToolbarIconButton
+                      variant="card"
+                      label={view.player_map ? ui.play.mapAria : ui.play.mapUnavailable}
+                      onClick={() => setMapOpen(true)}
+                      disabled={!view.player_map}
+                    >
+                      <IconMap />
+                    </PlayToolbarIconButton>
+                    <PlayToolbarIconButton
+                      variant="card"
+                      label={ui.help.open}
+                      onClick={() => setHelpOpen(true)}
+                    >
+                      <IconHelp />
+                    </PlayToolbarIconButton>
+                    <PlayToolbarIconButton
+                      variant="card"
+                      label={ui.play.menu}
+                      onClick={() => setGameMenuOpen(true)}
+                    >
+                      <IconMenu />
+                    </PlayToolbarIconButton>
+                  </div>
+                </div>
+              </header>
 
-      <main className="main">
-        {view.is_complete && view.end_message ? (
-          <section className="panel ending-panel" aria-live="polite">
-            <p className="room-text">{view.end_message}</p>
-          </section>
-        ) : null}
+              {sceneImageUrl ? (
+                <div className="card-art-band">
+                  <figure className="card-art">
+                    <div className="card-art__frame">
+                      <img src={sceneImageUrl} alt={sceneImageAlt} />
+                    </div>
+                  </figure>
+                  <div className="card-ribbon-wrap">
+                    <p className="card-ribbon" id="card-ribbon">
+                      {themeDecor.ribbon ? (
+                        <img
+                          className="card-ribbon__bg"
+                          src={themeDecor.ribbon}
+                          alt=""
+                          aria-hidden="true"
+                          decoding="async"
+                          width={374}
+                          height={40}
+                        />
+                      ) : null}
+                      <span className="card-ribbon__text">{cardCopy.ribbonTitle}</span>
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="card-ribbon-wrap card-ribbon-wrap--solo">
+                  <p className="card-ribbon" id="card-ribbon">
+                    {themeDecor.ribbon ? (
+                      <img
+                        className="card-ribbon__bg"
+                        src={themeDecor.ribbon}
+                        alt=""
+                        aria-hidden="true"
+                        decoding="async"
+                        width={374}
+                        height={40}
+                      />
+                    ) : null}
+                    <span className="card-ribbon__text">{cardCopy.ribbonTitle}</span>
+                  </p>
+                </div>
+              )}
 
-        {view.status_message ? (
-          <section className="panel status-panel" aria-live="polite">
-            <p>{view.status_message}</p>
-          </section>
-        ) : null}
+              <div className="card-textbox">
+                <div className="card-description" role="region" aria-live="polite">
+                  {cardCopy.blocks.map((block, index) => (
+                    <p
+                      key={`${index}-${block.text.slice(0, 24)}`}
+                      className={
+                        block.foe ? "foe" : block.muted ? "card-description-muted" : undefined
+                      }
+                    >
+                      {block.text}
+                    </p>
+                  ))}
+                </div>
+                {view.puzzle_prompt?.accepts_input ? (
+                  <form
+                    className="puzzle-form card-puzzle-form"
+                    onSubmit={handlePuzzleSubmit}
+                    aria-label={ui.play.yourAnswer}
+                  >
+                    <label className="puzzle-label" htmlFor="puzzle-answer">
+                      {ui.play.yourAnswer}
+                    </label>
+                    <input
+                      id="puzzle-answer"
+                      className="puzzle-input"
+                      type="text"
+                      value={puzzleAnswer}
+                      onChange={(event) => setPuzzleAnswer(event.target.value)}
+                      autoComplete="off"
+                      enterKeyHint="done"
+                    />
+                    <button type="submit" className="btn btn-cta primary puzzle-submit">
+                      {ui.play.submit}
+                    </button>
+                  </form>
+                ) : null}
+              </div>
 
-        {sceneImageUrl ? (
-          <figure className="scene-image-panel">
-            <img className="scene-image" src={sceneImageUrl} alt={sceneImageAlt} />
-          </figure>
-        ) : null}
+              <div className="card-actions">
+                {view.pending_encounter ? (
+                  <button
+                    type="button"
+                    className="btn btn-cta fight"
+                    onClick={() => applyOutcome(() => runtime.confirmEncounterFight())}
+                  >
+                    {ui.play.fight}
+                  </button>
+                ) : null}
+                {developerMode ? (
+                  <button type="button" className="btn btn-cta" onClick={() => setSimOpen(true)}>
+                    {ui.play.simulateScan}
+                  </button>
+                ) : null}
+                <button type="button" className="btn btn-cta primary" onClick={() => setScanOpen(true)}>
+                  {ui.play.scanQr}
+                </button>
+                {developerMode ? (
+                  <button type="button" className="btn ghost card-actions-dev" onClick={onResetSave}>
+                    {ui.play.resetSave}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </article>
+        )}
+      </div>
 
-        {view.scene === "object" && view.focused_object ? (
-          <section className="panel room-panel">
-            <h2 className="entity-title">{view.focused_object.title}</h2>
-            <p className="room-text">{view.focused_object.description}</p>
-          </section>
-        ) : null}
-
-        {view.scene === "encounter" && view.pending_encounter ? (
-          <section className="panel room-panel">
-            <h2>{view.pending_encounter.room_title}</h2>
-            <p className="room-text">{view.pending_encounter.room_description}</p>
-            <p className="room-text encounter-foe">{view.pending_encounter.monster_presence}</p>
-            <p className="muted-inline">{view.encounter_hint}</p>
-          </section>
-        ) : null}
-
-        {view.scene === "room" ? (
-          <section className="panel room-panel">
-            <h2>{view.room_title}</h2>
-            <p className="room-text">{view.room_description}</p>
-          </section>
-        ) : null}
-
-        {view.puzzle_prompt?.accepts_input ? (
-          <section className="panel puzzle-panel" aria-label={ui.play.yourAnswer}>
-            <form className="puzzle-form" onSubmit={handlePuzzleSubmit}>
-              <label className="puzzle-label" htmlFor="puzzle-answer">
-                {ui.play.yourAnswer}
-              </label>
-              <input
-                id="puzzle-answer"
-                className="puzzle-input"
-                type="text"
-                value={puzzleAnswer}
-                onChange={(event) => setPuzzleAnswer(event.target.value)}
-                autoComplete="off"
-                enterKeyHint="done"
-              />
-              <button type="submit" className="btn primary puzzle-submit">
-                {ui.play.submit}
-              </button>
-            </form>
-          </section>
-        ) : null}
-
-        {view.combat_log?.length ? (
-          <section className="panel room-panel">
-            <h2>{ui.play.battle}</h2>
-            <ul className="flag-list">
-              {view.combat_log.map((line, index) => (
-                <li key={`${index}-${line}`}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {view.scene === "nowhere" ? (
-          <section
-            className={`panel room-panel${view.needs_hospital_recovery ? "" : " muted"}`}
-          >
-            {view.needs_hospital_recovery ? (
-              <>
-                <h2>{view.room_title ?? ui.play.outOfAction}</h2>
-                <p className="room-text">{view.room_description}</p>
-              </>
-            ) : (
-              <>
-                <h2>{ui.play.readyTitle}</h2>
-                <p className="room-text">
-                  {developerMode ? ui.play.readyBodyDev : ui.play.readyBodyPlayer}
-                </p>
-              </>
-            )}
-          </section>
-        ) : null}
-
-        {developerMode ? (
+      {developerMode ? (
+        <div className="play-extras">
           <section className="panel dev-panel dev-panel-grid" aria-label={ui.play.devOnly}>
             <p className="dev-panel-label">{ui.play.devOnly}</p>
             <div className="dev-span-all">
@@ -316,6 +393,12 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
               <p className="muted-inline">
                 {ui.play.installedVersion}{" "}
                 <code>{runtime.getPackage().adventure.version}</code>
+                {themePack ? (
+                  <>
+                    {" "}
+                    · themes: <code>{themePack}</code>
+                  </>
+                ) : null}
               </p>
             </div>
             <div>
@@ -363,35 +446,8 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
               )}
             </div>
           </section>
-        ) : null}
-      </main>
-
-      <footer
-        className={`action-bar${developerMode ? "" : " action-bar-player"}`}
-      >
-        {view.pending_encounter ? (
-          <button
-            type="button"
-            className="btn primary"
-            onClick={() => applyOutcome(() => runtime.confirmEncounterFight())}
-          >
-            {ui.play.fight}
-          </button>
-        ) : null}
-        {developerMode ? (
-          <button type="button" className="btn" onClick={() => setSimOpen(true)}>
-            {ui.play.simulateScan}
-          </button>
-        ) : null}
-        <button type="button" className="btn primary" onClick={() => setScanOpen(true)}>
-          {ui.play.scanQr}
-        </button>
-        {developerMode ? (
-          <button type="button" className="btn ghost" onClick={onResetSave}>
-            {ui.play.resetSave}
-          </button>
-        ) : null}
-      </footer>
+        </div>
+      ) : null}
 
       {mapOpen && view.player_map ? (
         <PlayerMapModal
@@ -402,36 +458,13 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
       ) : null}
 
       {inventoryOpen ? (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={ui.play.inventory}>
-          <div className="modal">
-            <header className="modal-header">
-              <h2>{ui.play.inventory}</h2>
-              <button
-                type="button"
-                className="btn ghost"
-                onClick={() => setInventoryOpen(false)}
-              >
-                {ui.play.close}
-              </button>
-            </header>
-            <h3 className="inventory-sheet-label">{ui.play.carriedItems}</h3>
-            <div className="inventory-sheet">
-              <ul className="inventory-list" aria-label={ui.play.carriedItems}>
-                {inventoryEntries.map((item) => (
-                  <li key={item.id} className="inventory-item">
-                    <p className="inventory-item-title">{item.title}</p>
-                    {item.description ? (
-                      <p className="inventory-item-desc">{item.description}</p>
-                    ) : null}
-                    {item.modifiersLabel ? (
-                      <p className="inventory-item-mods">{item.modifiersLabel}</p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <PlayerInventoryModal
+          title={ui.play.inventory}
+          carriedItemsLabel={ui.play.carriedItems}
+          closeLabel={ui.play.close}
+          entries={inventoryEntries}
+          onClose={() => setInventoryOpen(false)}
+        />
       ) : null}
 
       {simOpen ? (
@@ -473,6 +506,6 @@ export function GamePlay({ runtime, initialView, onBackToMenu, onResetSave }: Ga
           onLeaveToMainMenu={onBackToMenu}
         />
       ) : null}
-    </div>
+    </>
   );
 }

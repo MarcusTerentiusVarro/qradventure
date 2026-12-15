@@ -1499,3 +1499,44 @@ html.client-player-mode .action-bar-player {
 html.client-player-mode .action-bar-player .btn.primary {
   grid-column: 1;
 }
+
+/* Card play (theme pack layout CSS + GamePlay) */
+.play-stage-loading {
+  margin: 2rem auto;
+  text-align: center;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.play-extras {
+  width: min(100%, 24rem);
+  margin: 0 auto;
+  padding: 0 0.6rem 1.25rem;
+}
+
+.card-ribbon-wrap--solo {
+  padding-top: 0.35rem;
+}
+
+.card-adventure-id {
+  font-weight: 600;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+}
+
+.game-card .card-description p.card-description-muted {
+  color: var(--card-muted, var(--muted));
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.card-puzzle-form {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border-soft, var(--border));
+}
+
+.card-actions-dev {
+  margin: 0 0.55rem 0.35rem;
+  width: calc(100% - 1.1rem);
+}

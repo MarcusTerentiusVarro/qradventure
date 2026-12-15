@@ -1,0 +1,87 @@
+/**
+ * Basic — light theme pack
+ * Edit colors and image filenames here to redesign the light card UI.
+ * Assets live in this directory (same folder as this file).
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* —— Page / chrome —— */
+  --text: #2c1810;
+  --muted: #6b5344;
+  --ink: #1a0f08;
+  --accent: #7a221c;
+  --accent-hover: #5c1510;
+  --accent-dim: #9a7b2c;
+  --danger: #7a1f1f;
+  --panel: #faf4e6;
+  --panel-deep: #efe6cf;
+  --shadow: rgba(0, 0, 0, 0.45);
+
+  /* —— Stage (behind card) —— */
+  --stage-bg: #d8ccb0;
+  --stage-spot: rgba(255, 252, 245, 0.65);
+  --stage-vignette: transparent;
+
+  /* —— Card frame —— */
+  --border: #8b6914;
+  --border-soft: #c9a86c;
+  --card-frame: #c9a04a;
+  --card-frame-dark: #6b4a12;
+  --card-frame-inset-highlight: rgba(255, 255, 255, 0.25);
+
+  /* —— Card face —— */
+  --card-ink: #1a0f08;
+  --card-muted: #6b5344;
+  --card-inner: #efe6cf;
+  --card-textbox: #faf4e6;
+  --card-field-ink: #2c1810;
+  --card-textbox-shadow: inset 0 1px 5px rgba(44, 24, 16, 0.1);
+
+  /* —— Header / ribbon —— */
+  --card-header-adventure: var(--card-muted);
+  --card-header-adventure-shadow: none;
+  --ribbon-ink: #fff8ee;
+  --ribbon-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --ribbon-room: #9a7b2c;
+  --ribbon-encounter: #7a221c;
+  --ribbon-object: #2d5a4a;
+
+  /* —— Stats / tools —— */
+  --stat-heart: #8b2a2a;
+  --card-tool-bg: rgba(255, 248, 235, 0.45);
+  --card-tool-inset: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --badge-on-accent: #fff;
+
+  /* —— Scene art —— */
+  --card-art-frame-bg: #2a2218;
+  --card-art-frame-inset: inset 0 0 24px rgba(0, 0, 0, 0.12);
+  --card-art-overlay: transparent;
+  --card-art-img-filter: sepia(0.12) contrast(1.02);
+
+  /* —— CTAs —— */
+  --cta-scan-hi: #9a4038;
+  --cta-scan-mid: #7a221c;
+  --cta-scan-lo: #5c1510;
+  --cta-fight-hi: #7a4a28;
+  --cta-fight-mid: #5c3818;
+  --cta-fight-lo: #3d2410;
+  --cta-label: #fff9f0;
+  --cta-label-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --cta-inset-top: inset 0 1px 0 rgba(255, 240, 220, 0.25);
+  --cta-inset-bottom: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  --cta-drop-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+
+  /* —— Copy accents —— */
+  --foe: var(--danger);
+
+  /* —— Bitmap decor (this folder) —— */
+  --theme-pack: basic;
+  --theme-appearance: light;
+  --bg-card-face: url("/themes/basic/light/card-face-tile.png");
+  --bg-textbox-tile: url("/themes/basic/light/textbox-tile.png");
+  --bg-btn-texture: url("/themes/basic/light/frame-grain.svg");
+  --decor-header-bar: /themes/basic/light/header-bar.png;
+  --decor-ribbon-type: /themes/basic/light/ribbon-type.png;
+}

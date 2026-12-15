@@ -2,6 +2,7 @@ adventure:
   id: komt
   title: KÖMT
   version: 0.1.7
+  themes: basic
   author: ""
   description: Hamarosan kezdődik a műhelysáv. A tegnapi karaoke után nagyon lestrapáltnak érzed magad, esélyed sincs, hogy kávé nélkül képes leszel végigülni két és fél óra szaru faragást.
   entry_room: aula

@@ -2,6 +2,7 @@ adventure:
   id: black_tower
   title: A fekete torony
   version: "1.0"
+  themes: basic
   author: QR Adventure Engine
   language: hu
   description: >
